@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم MT TIMES</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><main class="wrap" id="root"></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function(){
+'use strict';
+var M=window.MT,h=M.h,$=M.$,root=$('#root'),user=null,D=null,tab='news',draft={},tt=0;
+M.bg();
+var KINDS={news:'news',streamers:'streamer',photos:'photo',links:'link'};
+var TITLES={news:'الأخبار',streamers:'البثوث',photos:'الصور والمقاطع',links:'الروابط',general:'عام'};
+var FIELDS={
+  news:[['title','العنوان'],['tag','التصنيف (مثل: عام، تحديثات)'],['date','التاريخ','date'],['body','التفاصيل','area'],['pin','تثبيت في الأعلى','check'],['media','مقطع أو صورة','media']],
+  streamers:[['name','اسم الستريمر'],['ch','اسم الشخصية'],['url','رابط قناته على كيك (https://kick.com/اسم_القناة)','url'],['title','عنوان البث الحالي'],['live','يبث الآن','check'],['media','مقطع أو صورة (اختياري)','media']],
+  photos:[['caption','الوصف'],['media','المقطع أو الصورة','media'],['date','التاريخ','date']],
+  links:[['name','اسم الرابط (مثل: ديسكورد)'],['url','الرابط (https://)','url']]
+};
+function toast(msg,bad){var old=$('.toast');if(old)old.remove();var t=h('div',{class:'toast'+(bad?' bad':''),role:'status',text:msg});document.body.append(t);clearTimeout(tt);tt=setTimeout(function(){t.remove()},bad?6000:2500)}
+function errMsg(e){var m=(e&&e.message)||'';
+  if(/row-level|permission|policy|JWT|PGRST116|0 rows/i.test(m+(e.code||'')))return 'ما عندك صلاحية الحفظ. تأكد أن إيميلك في ملف setup.sql هو نفس إيميل الدخول.';
+  return 'تعذر الحفظ: '+(m||'خطأ غير معروف');}
+function reload(){return M.sb.from('items').select('id,kind,data,created_at,updated_at').order('created_at',{ascending:false}).then(function(r){if(r.error)throw r.error;D=M.shape(r.data||[]);draw()}).catch(function(e){toast('تعذر تحميل البيانات: '+(e.message||''),true)})}
+function shrink(file){return new Promise(function(res,rej){
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){var r=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('تعذر ضغط الصورة'))},'image/jpeg',.82)};
+  img.onerror=function(){rej(new Error('تعذر قراءة الصورة'))};img.src=u})}
+function upload(file){
+  if(file.size>50*1024*1024)return Promise.reject(new Error('الملف أكبر من 50 ميجا. صغّره أو استخدم رابط يوتيوب.'));
+  var ext=((file.name.split('.').pop())||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin',ct=file.type||'application/octet-stream';
+  var prep=Promise.resolve(file);
+  if(/^image\/(jpeg|png|webp)$/.test(file.type)){prep=shrink(file);ct='image/jpeg';ext='jpg'}
+  return prep.then(function(blob){
+    var path=new Date().getFullYear()+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    return M.sb.storage.from('media').upload(path,blob,{contentType:ct,cacheControl:'31536000'}).then(function(r){
+      if(r.error)throw r.error;return M.sb.storage.from('media').getPublicUrl(path).data.publicUrl})});
+}
+function fieldEl(f,data,uid,onLive){
+  var k=f[0],label=f[1],type=f[2]||'text',id=uid+k;
+  if(type==='check'){var c=h('input',{type:'checkbox',id:id});c.checked=!!data[k];c.addEventListener('change',function(){data[k]=c.checked;if(onLive&&k==='live')onLive()});return h('label',{class:'ck'},[c,label])}
+  if(type==='media'){
+    var inp=h('input',{type:'url',id:id,dir:'ltr',placeholder:'https://... أو ارفع ملف',value:data[k]||''}),prev=h('div',{class:'prev'}),st=h('span',{class:'muted2'});
+    function showPrev(){prev.textContent='';var m=M.media(data[k]);if(m)prev.append(h('div',{class:'media'},[m]))}
+    inp.addEventListener('change',function(){data[k]=inp.value.trim();showPrev()});
+    var file=h('input',{type:'file',id:id+'f',accept:'image/*,video/mp4,video/webm,video/quicktime'});
+    file.addEventListener('change',function(){var fl=file.files[0];if(!fl)return;st.textContent='جارٍ الرفع...';
+      upload(fl).then(function(url){data[k]=url;inp.value=url;st.textContent='تم الرفع. اضغط «حفظ» لتثبيته.';showPrev()}).catch(function(e){st.textContent='';toast(e&&e.message?e.message:'تعذر الرفع',true)}).then(function(){file.value=''})});
+    showPrev();
+    return h('div',{class:'mediabox'},[h('label',{},[label,inp]),h('div',{class:'line'},[file,h('button',{class:'btn sm',type:'button',onclick:function(){data[k]='';inp.value='';showPrev()},text:'إزالة'}),st]),prev]);
+  }
+  var el=type==='area'?h('textarea',{id:id}):h('input',{type:type,id:id,dir:type==='date'?'ltr':'auto'});
+  el.value=data[k]||'';el.addEventListener('input',function(){data[k]=el.value});
+  return h('label',{},[label,el]);
+}
+function clean(data){var o=Object.assign({},data);delete o.id;delete o.created_at;return o}
+function saveItem(kind,item,data,btn){
+  btn.disabled=true;var payload=clean(data);
+  var q=item.id?M.sb.from('items').update({data:payload,updated_at:new Date().toISOString()}).eq('id',item.id).select().single()
+               :M.sb.from('items').insert({kind:kind,data:payload}).select().single();
+  return q.then(function(r){if(r.error)throw r.error;toast('تم الحفظ');draft[tab]=false;return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){btn.disabled=false});
+}
+function delItem(item,btn){
+  if(!btn.getAttribute('data-sure')){btn.setAttribute('data-sure','1');btn.textContent='تأكيد الحذف؟';setTimeout(function(){btn.removeAttribute('data-sure');btn.textContent='حذف'},3500);return}
+  btn.disabled=true;
+  M.sb.from('items').delete().eq('id',item.id).then(function(r){if(r.error)throw r.error;toast('تم الحذف');return reload()}).catch(function(e){toast(errMsg(e),true);btn.disabled=false});
+}
+function editor(tabKey,item){
+  var kind=KINDS[tabKey],data=Object.assign({},item),uid=tabKey+(item.id||'new')+'-';
+  var card=h('div',{class:'row'});
+  var save=h('button',{class:'btn primary sm',text:item.id?'حفظ':'إضافة'}),acts=h('div',{class:'acts'},[save]);
+  save.addEventListener('click',function(){saveItem(kind,item,data,save)});
+  FIELDS[tabKey].forEach(function(f){card.append(fieldEl(f,data,uid,item.id?function(){saveItem(kind,item,data,save)}:null))});
+  if(item.id){var d=h('button',{class:'btn danger sm',text:'حذف'});d.addEventListener('click',function(){delItem(item,d)});acts.append(d)}
+  else acts.append(h('button',{class:'btn sm',onclick:function(){draft[tabKey]=false;draw()},text:'إلغاء'}));
+  card.append(acts);return card;
+}
+function general(){
+  var st=D.settings||{},data=Object.assign({name:'MT TIMES',tag:'',alert:''},st);
+  var save=h('button',{class:'btn primary sm',text:'حفظ'});
+  save.addEventListener('click',function(){
+    save.disabled=true;var payload=clean(data);
+    var q=st.id?M.sb.from('items').update({data:payload,updated_at:new Date().toISOString()}).eq('id',st.id).select().single():M.sb.from('items').insert({kind:'settings',data:payload}).select().single();
+    q.then(function(r){if(r.error)throw r.error;toast('تم الحفظ');return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){save.disabled=false})});
+  return h('div',{class:'rows'},[h('div',{class:'row'},[
+    fieldEl(['name','اسم الموقع'],data,'g-'),fieldEl(['tag','وصف قصير تحت العنوان'],data,'g-'),
+    fieldEl(['alert','تنبيه عاجل (يظهر أعلى الموقع، اتركه فاضي لإخفائه)'],data,'g-'),h('div',{class:'acts'},[save])])]);
+}
+function draw(){
+  root.textContent='';
+  var tabs=h('div',{class:'tabs'},Object.keys(TITLES).map(function(k){return h('button',{'aria-pressed':String(tab===k),onclick:function(){tab=k;draw()},text:TITLES[k]})}));
+  var body;
+  if(tab==='general')body=general();
+  else{
+    var list=D[tab]||[];
+    body=h('div',{class:'rows'},[h('button',{class:'btn primary',onclick:function(){draft[tab]=true;draw()},text:'+ إضافة'}),draft[tab]?editor(tab,{}):null].concat(list.map(function(it){return editor(tab,it)})));
+    if(!list.length&&!draft[tab])body.append(h('p',{class:'muted2',text:'ما فيه عناصر بعد. اضغط «إضافة».'}));
+  }
+  root.append(h('div',{class:'adminhead'},[h('h1',{text:'لوحة تحكم MT TIMES'}),h('div',{class:'acts'},[h('a',{class:'btn sm',href:'index.html',text:'عرض الموقع'}),h('button',{class:'btn sm',onclick:function(){M.sb.auth.signOut()},text:'تسجيل الخروج'})])]),
+    h('div',{class:'panel2'},[tabs,h('p',{class:'muted2',text:tab==='streamers'?'تغيير «يبث الآن» يُحفظ فوراً ويظهر للزوار خلال ثواني. باقي التعديلات تحتاج زر الحفظ.':'اضغط «حفظ» بعد كل تعديل. الزوار يشوفون المقطع فقط، وأدوات الرفع لك وحدك.'}),body]));
+}
+function login(msg){
+  root.textContent='';
+  var em=h('input',{type:'email',id:'em',autocomplete:'username',dir:'ltr',required:true}),pw=h('input',{type:'password',id:'pw',autocomplete:'current-password',dir:'ltr',required:true}),err=h('div',{class:'err',text:msg||''});
+  var btn=h('button',{class:'btn primary',type:'submit',text:'دخول'});
+  var f=h('form',{class:'login'},[h('h1',{text:'دخول المالك'}),h('label',{},['الإيميل',em]),h('label',{},['كلمة السر',pw]),err,btn]);
+  f.addEventListener('submit',function(e){e.preventDefault();btn.disabled=true;err.textContent='';
+    M.sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value}).then(function(r){if(r.error){err.textContent='الإيميل أو كلمة السر غير صحيحة.';btn.disabled=false}}).catch(function(){err.textContent='تعذر الاتصال. جرّب مرة ثانية.';btn.disabled=false})});
+  root.append(f);
+}
+function start(){if(!user){login();return}reload()}
+if(!M.sb){root.append(h('div',{class:'login'},[h('h1',{text:'غير مربوط'}),h('p',{text:'افتح ملف config.js وحط رابط مشروع Supabase والمفتاح العام، ثم ارفع الملفات من جديد.'})]))}
+else{
+  M.sb.auth.getSession().then(function(s){user=s.data&&s.data.session?s.data.session.user:null;
+    M.sb.auth.onAuthStateChange(function(ev,sess){var u=sess?sess.user:null;if((u&&u.id)!==(user&&user.id)){user=u;start()}});start()});
+}
+})();
+</script>
+</body>
+</html>
