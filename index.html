@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060403">
 <title>MT TIMES</title>
-<meta name="description" content="MT TIMES: أخبار سيرفر MT السعودي، من يبث الآن على كيك، وصور ومقاطع الأحداث، مع ساعة حية بتوقيت مكة المكرمة.">
+<meta name="description" content="MT TIMES: أخبار سيرفر MT السعودي، من يبث الآن على كيك، صور ومقاطع الأحداث، وألعاب وألغاز، مع ساعة بتوقيت مكة المكرمة.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app"><header id="hdr"></header><main class="wrap" id="pub"></main></div>
+<div id="app"><main class="wrap" id="pub"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="lib.js"></script>
@@ -20,88 +21,98 @@
 (function(){
 'use strict';
 var M=window.MT,h=M.h,$=M.$,D=null,sig='',filter='';
-M.bg();
-function sec(id,title,live,body){return h('section',{class:'s',id:id},[h('h2',{},[live?h('i',{class:'dot'}):null,title]),body])}
+M.chrome('home');M.lightbox();
+function sh(icon,title,more){return h('div',{class:'sh'},[h('h2',{},[M.icon(icon),h('span',{text:title})]),more||null])}
+function sec(id,icon,title,body,more){return h('section',{class:'s',id:id},[sh(icon,title,more),body])}
 function mediaBlock(u){var e=M.media(u);return e?h('div',{class:'media'},[e]):null}
-function header(){
-  var el=$('#hdr');el.textContent='';
-  el.append(h('div',{class:'in'},[
-    h('img',{class:'mark',src:'logo.png',alt:'MT TIMES'}),h('span',{class:'brand',text:'MT TIMES'}),
-    h('nav',{class:'nav','aria-label':'الأقسام'},[
-      h('a',{href:'#top',text:'الرئيسية'}),h('a',{href:'#live',text:'يبثون الآن'}),h('a',{href:'#news',text:'الأخبار'}),
-      h('a',{href:'#streamers',text:'البثوث'}),h('a',{href:'#photos',text:'الصور والمقاطع'})])]));
+function ticker(st,S){
+  var items=[];
+  D.news.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.created_at||'').localeCompare(a.created_at||'')}).slice(0,6).forEach(function(n){if(n.title)items.push(n.title)});
+  if(S.live.length)items.push('يبث الآن: '+S.live.slice(0,5).map(function(c){return c.name}).join('، '));
+  if(!items.length)items.push('أهلاً بك في MT TIMES');
+  var spans=items.concat(items).map(function(t){return h('span',{text:t})});
+  return h('div',{class:'ticker',role:'marquee','aria-label':'شريط الأخبار'},[h('div',{class:'lbl'},[M.icon('bolt'),'الآن']),h('div',{class:'vp'},[h('div',{class:'tr'},spans)])]);
 }
-function watch(s){
-  var slug=M.kickSlug(s.url);if(!slug)return [];
-  var box=h('div',{class:'watch',hidden:true}),b=h('button',{class:'btn',text:'شاهد هنا ▶'});
+function watchBtn(c){
+  var box=h('div',{class:'watch',hidden:true}),b=h('button',{class:'btn sm',type:'button'},[M.icon('play'),'شاهد هنا']);
   b.addEventListener('click',function(){
-    if(box.hidden){box.textContent='';box.append(h('iframe',{src:'https://player.kick.com/'+slug,allowfullscreen:true,title:s.name,loading:'lazy'}));box.hidden=false;b.textContent='إغلاق ✕'}
-    else{box.textContent='';box.hidden=true;b.textContent='شاهد هنا ▶'}});
+    if(box.hidden){box.textContent='';box.append(h('iframe',{src:'https://player.kick.com/'+c.slug,allowfullscreen:true,title:c.name,loading:'lazy'}));box.hidden=false;b.textContent='إغلاق'}
+    else{box.textContent='';box.hidden=true;b.textContent='';b.append(M.icon('play'),'شاهد هنا')}});
   return [b,box];
 }
-function streamerCard(s,isLive){
-  var w=s.live?watch(s):[],link=M.safeUrl(s.url);
-  return h('div',{class:'card'+(isLive?' livecard':'')},[
-    h('span',{class:'badge'+(s.live?' on':''),text:s.live?'مباشر':'غير متصل'}),h('h3',{text:s.name||''}),
-    s.ch?h('div',{class:'muted',text:'الشخصية: '+s.ch}):null,
-    s.live&&s.title?h('p',{text:s.title}):null,
-    mediaBlock(s.media),
-    h('div',{class:'row2'},[link?h('a',{class:'btn'+(isLive?' primary':''),href:link,target:'_blank',rel:'noopener',text:isLive?'شاهد الآن على كيك ↗':'قناة كيك ↗'}):null,w[0]||null]),
-    w[1]||null]);
+function story(c){
+  var w=watchBtn(c),x=M.xLink(c.x);
+  return h('div',{class:'pn story'},[
+    h('div',{class:'hd'},[M.avatar(c),h('div',{},[h('h3',{text:c.name}),h('span',{class:'badge'},[h('i'),'مباشر'])])]),
+    h('div',{class:'go'},[h('a',{class:'btn primary sm',href:c.url,target:'_blank',rel:'noopener'},[M.icon('kick'),'كيك']),w[0],x?h('a',{class:'btn sm',href:x,target:'_blank',rel:'noopener','aria-label':'حساب '+c.name+' على X'},[M.icon('x')]):null]),w[1]]);
+}
+function statCard(cls,icon,k,v,sub,extra){
+  return h('div',{class:'pn stat '+cls},[h('span',{class:'ic'},[M.icon(icon)]),h('div',{class:'k',text:k}),extra||h('div',{class:'v'+(cls.indexOf('big')>-1?' big':''),text:v}),sub?h('div',{class:'sub',text:sub}):null]);
 }
 function render(){
   var p=$('#pub'),y=window.scrollY;p.textContent='';
-  var st=D.settings||{},live=D.streamers.filter(function(s){return s.live});
-  if(D.demo)p.append(h('div',{class:'alert'},[h('b',{text:'تنبيه'}),h('span',{text:'وضع تجريبي: قاعدة البيانات غير مربوطة. اتبع ملف الخطوات ثم عدّل config.js.'})]));
+  var st=D.settings||{},S=M.stats(D);
+  if(D.demo)p.append(h('div',{class:'alert'},[h('b',{text:'تنبيه'}),h('span',{text:'وضع تجريبي: قاعدة البيانات غير مربوطة.'})]));
+  p.append(ticker(st,S));
   if(st.alert)p.append(h('div',{class:'alert',role:'status'},[h('b',{text:'عاجل'}),h('span',{text:st.alert})]));
-  p.append(h('div',{class:'hero',id:'top'},[
-    h('h1',{text:st.name||'MT TIMES'}),h('p',{text:st.tag||''}),
-    h('div',{class:'clock'},[h('div',{class:'z',text:'الوقت الآن · مكة المكرمة'}),
-      h('div',{class:'t'},[h('span',{id:'clk',text:'--:--:--'}),h('small',{id:'ampm'})]),
-      h('div',{class:'d',id:'gdate'}),h('div',{class:'d',id:'hdate'})]),
-    h('div',{class:'counts'},[live.length?h('span',{},[h('b',{text:String(live.length)}),' يبثون الآن']):null,h('span',{},[h('b',{text:String(D.news.length)}),' أخبار'])]),
-    D.updated?h('div',{class:'upd'},['آخر تحديث للموقع: ',h('b',{text:M.updText(D.updated)})]):null,
-    h('div',{class:'stripe'})]));
 
-  p.append(sec('live','يبثون الآن',live.length>0,live.length?h('div',{class:'grid'},live.map(function(s){return streamerCard(s,true)})):h('div',{class:'empty',text:'ما فيه أحد يبث الآن. ارجع بعد شوي.'})));
+  p.append(h('div',{class:'hero',id:'top'},[
+    h('div',{class:'kicker'},[M.icon('live'),'موقع المعجبين غير الرسمي لسيرفر MT']),
+    h('h1',{text:st.name||'MT TIMES'}),
+    h('p',{class:'tag',text:st.tag||''}),
+    h('div',{class:'cta'},[
+      h('a',{class:'btn light',href:M.X_URL,target:'_blank',rel:'noopener'},[M.icon('x'),'تابعنا '+M.X_HANDLE]),
+      h('a',{class:'btn primary',href:'creators.html'},[M.icon('users'),'صناع المحتوى']),
+      h('a',{class:'btn',href:'game.html'},[M.icon('game'),'العب الآن'])]),
+    D.updated?h('div',{class:'upd'},['آخر تحديث للموقع: ',h('b',{text:M.updText(D.updated)})]):null,
+    h('div',{class:'clockcard'},[h('div',{class:'z'},[M.icon('clock'),'الوقت الآن · مكة المكرمة']),
+      h('div',{class:'t'},[h('span',{id:'clk',text:'--:--:--'}),h('small',{id:'ampm'})]),
+      h('div',{class:'d',id:'gdate'}),h('div',{class:'d',id:'hdate'})])]));
+
+  var top=S.top,hot=S.hot;
+  p.append(h('div',{class:'stats'},[
+    statCard('','live','يبثون الآن',String(S.live.length),S.live.length?'اضغط للمشاهدة':'لا أحد حالياً'),
+    statCard('','users','صناع المحتوى',String(S.creators.length),'في السيرفر'),
+    top?statCard('wide','trophy','أكثر ستريمر ساعات','',M.fmtHours(top.hours)+' ساعة',h('div',{class:'who'},[M.avatar(top,'sm'),h('a',{class:'v',href:top.url,target:'_blank',rel:'noopener',text:top.name})]))
+       :statCard('wide','trophy','أكثر ستريمر ساعات','لم يُحدد بعد','يتحدث تلقائياً'),
+    hot?statCard('wide','flame','أقوى حدث','',(hot.date?M.fdate(hot.date):''),h('a',{class:'v',href:'#news',text:hot.title||''})):statCard('wide','flame','أقوى حدث','لم يُحدد بعد','')]));
+
+  p.append(sec('live','live','يبثون الآن',S.live.length?h('div',{class:'stories'},S.live.map(story)):h('div',{class:'empty',text:'ما فيه أحد يبث الآن. ارجع بعد شوي، أو تصفّح صناع المحتوى.'}),
+    h('a',{class:'more',href:'creators.html'},['الكل',M.icon('out')])));
 
   var all=D.news.slice().sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.date||'').localeCompare(a.date||'')||(b.created_at||'').localeCompare(a.created_at||'')});
   var tags=[];all.forEach(function(n){if(n.tag&&tags.indexOf(n.tag)<0)tags.push(n.tag)});
   if(filter&&tags.indexOf(filter)<0)filter='';
-  function chip(label,val){return h('button',{class:'chipbtn','aria-pressed':String(filter===val),onclick:function(){filter=val;render()},text:label})}
+  function chip(label,val){return h('button',{class:'chipbtn',type:'button','aria-pressed':String(filter===val),onclick:function(){filter=val;render()},text:label})}
   var chips=tags.length>1?h('div',{class:'chips'},[chip('الكل','')].concat(tags.map(function(t){return chip(t,t)}))):null;
   var news=filter?all.filter(function(n){return n.tag===filter}):all;
-  p.append(sec('news','آخر الأخبار',false,news.length?h('div',{},[chips,h('div',{class:'news'},news.map(function(n){
+  p.append(sec('news','news','آخر الأخبار',news.length?h('div',{},[chips,h('div',{class:'feed'},news.map(function(n,i){
     var r=n.date?M.rel(n.date):'';
-    return h('article',{},[h('div',{class:'top'},[n.pin?h('span',{class:'chip pin',text:'مثبت'}):null,n.tag?h('span',{class:'chip',text:n.tag}):null,n.date?h('span',{text:M.fdate(n.date)+(r?' · '+r:'')}):null]),
+    return h('article',{class:'pn post'+(i===0?' lead':'')},[h('div',{class:'top'},[n.hot?h('span',{class:'chip hot'},[M.icon('flame'),'أقوى حدث']):null,n.pin?h('span',{class:'chip pin',text:'مثبت'}):null,n.tag?h('span',{class:'chip',text:n.tag}):null,n.date?h('span',{text:M.fdate(n.date)+(r?' · '+r:'')}):null]),
       h('h3',{text:n.title||''}),n.body?h('p',{text:n.body}):null,mediaBlock(n.media)])}))])
     :h('div',{class:'empty',text:'ما فيه أخبار بعد.'})));
 
-  var ss=D.streamers.slice().sort(function(a,b){return (b.live?1:0)-(a.live?1:0)});
-  p.append(sec('streamers','البثوث',false,ss.length?h('div',{class:'grid'},ss.map(function(s){return streamerCard(s,false)})):h('div',{class:'empty',text:'ما فيه بثوث مضافة.'})));
-
   var ph=D.photos.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.created_at||'').localeCompare(a.created_at||'')});
-  p.append(sec('photos','الصور والمقاطع',false,ph.length?h('div',{class:'gal'},ph.map(function(x){
-    var m=M.media(x.media);return h('figure',{class:'vid'},[m?h('div',{class:'media'},[m]):null,x.caption?h('figcaption',{text:x.caption}):null])}))
+  p.append(sec('photos','photo','الصور والمقاطع',ph.length?h('div',{class:'gal'},ph.map(function(x){
+    var m=M.media(x.media);return h('figure',{},[m?h('div',{class:'media'},[m]):null,x.caption?h('figcaption',{text:x.caption}):null])}))
     :h('div',{class:'empty',text:'ما فيه صور أو مقاطع بعد.'})));
+
+  p.append(sec('more','bolt','اكتشف أكثر',h('div',{class:'tiles'},[
+    h('a',{class:'pn tile',href:'creators.html'},[h('span',{class:'ic'},[M.icon('users')]),h('h3',{text:'صناع المحتوى'}),h('p',{text:'قنوات كيك وحسابات X لمبدعي السيرفر.'})]),
+    h('a',{class:'pn tile',href:'game.html'},[h('span',{class:'ic'},[M.icon('game')]),h('h3',{text:'ركن الألعاب'}),h('p',{text:'أسئلة عن السيرفر والرول بلاي، ولغز كل يوم.'})])])));
 
   var links=D.links.filter(function(l){return l.name&&M.safeUrl(l.url)});
   p.append(h('footer',{},[
-    links.length?h('div',{class:'flinks'},links.map(function(l){return h('a',{class:'btn sm',href:M.safeUrl(l.url),target:'_blank',rel:'noopener',text:l.name+' ↗'})})):null,
+    links.length?h('div',{class:'flinks'},links.map(function(l){return h('a',{class:'btn sm',href:M.safeUrl(l.url),target:'_blank',rel:'noopener',text:l.name})})):null,
+    h('div',{},[h('a',{class:'btn sm light',href:M.X_URL,target:'_blank',rel:'noopener'},[M.icon('x'),M.X_HANDLE])]),
     h('div',{text:'© '+new Date().getFullYear()+' '+(st.name||'MT TIMES')+'. موقع معجبين غير رسمي وغير تابع لشركات الألعاب.'}),
     h('a',{href:'admin.html',class:'muted2',text:'دخول المالك'})]));
   M.tick();window.scrollTo(0,y);
 }
-document.addEventListener('click',function(e){
-  var t=e.target;if(t&&t.tagName==='IMG'&&t.getAttribute('data-zoom')){
-    var o=h('div',{id:'lb',onclick:function(){o.remove()}},[h('img',{src:t.src,alt:''})]);document.body.append(o)}});
 function load(first){
-  M.loadAll().then(function(d){var s=JSON.stringify(d);if(s!==sig||first){sig=s;D=d;render()}}).catch(function(){if(!D){D=M.demo();D.demo=false;D.settings.tag='تعذر تحميل البيانات الآن. حدّث الصفحة بعد قليل.';render()}});
+  M.loadAll().then(function(d){var s=JSON.stringify(d);if(s!==sig||first){sig=s;D=d;render()}}).catch(function(e){if(!D){D=M.demo();D.demo=false;D.settings.tag='تعذر تحميل البيانات الآن. حدّث الصفحة بعد قليل.';if(e&&e.message)D.settings.alert='';render()}});
 }
-header();
-fab();
-function fab(){document.body.append(h('a',{class:'fab',href:'#live','aria-label':'يبثون الآن'},[h('img',{src:'logo.png',alt:''})]))}
-load(true);setInterval(load,45000);setInterval(M.tick,1000);
+load(true);setInterval(load,30000);setInterval(M.tick,1000);
 })();
 </script>
 </body>

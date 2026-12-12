@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060403">
+<title>صناع المحتوى | MT TIMES</title>
+<meta name="description" content="قنوات كيك وحسابات X لصناع المحتوى في سيرفر MT، مع من يبث الآن وساعات البث.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><main class="wrap" id="pub"></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+(function(){
+'use strict';
+var M=window.MT,h=M.h,$=M.$,D=null,sig='',q='',onlyLive=false;
+M.chrome('users');
+var root=$('#pub');
+var head=h('div',{class:'hero',style:'padding-bottom:0'},[h('div',{class:'kicker'},[M.icon('users'),'صناع المحتوى']),h('h1',{style:'font-size:clamp(2rem,9vw,3.4rem)',text:'مبدعو MT'}),h('p',{class:'tag',text:'قناة كيك وحساب X لكل صانع محتوى في السيرفر. اضغط على الأيقونة للانتقال.'})]);
+var count=h('span',{class:'pill'});
+var search=h('input',{type:'search',id:'q',placeholder:'ابحث عن اسم...',autocomplete:'off',dir:'auto','aria-label':'بحث'});
+var chipAll=h('button',{class:'chipbtn',type:'button'}),chipLive=h('button',{class:'chipbtn',type:'button'});
+var bar=h('div',{class:'toolbar'},[h('div',{class:'search'},[M.icon('search'),search]),h('div',{class:'chips',style:'padding:0'},[chipAll,chipLive,count])]);
+var grid=h('div',{class:'cgrid'});
+root.append(head,bar,grid,h('footer',{},[h('div',{text:'روابط كيك مبنية على اسم القناة. إذا رابط ما اشتغل أو الحساب مختلف، يتصحح من لوحة التحكم.'}),h('a',{href:'admin.html',class:'muted2',text:'دخول المالك'})]));
+function norm(s){return (s||'').toLowerCase()}
+function card(c){
+  var x=M.xLink(c.x);
+  return h('article',{class:'pn cc'+(c.live?' on':'')},[
+    M.avatar(c,'lg'),
+    h('h3',{text:c.name}),
+    c.live?h('span',{class:'badge'},[h('i'),'مباشر']):(c.hours>0?h('span',{class:'hrs'},[M.icon('clock'),M.fmtHours(c.hours)+' ساعة']):h('span',{class:'hrs',text:' '})),
+    h('div',{class:'go'},[
+      h('a',{class:'k',href:c.url,target:'_blank',rel:'noopener','aria-label':'قناة '+c.name+' على كيك'},[M.icon('kick'),'Kick']),
+      h('a',{class:x?'':'off',href:x||'#',target:x?'_blank':null,rel:x?'noopener':null,'aria-label':'حساب '+c.name+' على X','aria-disabled':x?null:'true'},[M.icon('x'),'X'])])]);
+}
+function render(){
+  var list=M.stats(D).creators.slice().sort(function(a,b){return (b.live?1:0)-(a.live?1:0)||(b.hours-a.hours)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())});
+  var nLive=list.filter(function(c){return c.live}).length;
+  chipAll.textContent='الكل ('+list.length+')';chipLive.textContent='مباشر الآن ('+nLive+')';
+  chipAll.setAttribute('aria-pressed',String(!onlyLive));chipLive.setAttribute('aria-pressed',String(onlyLive));
+  var s=norm(q.trim());
+  var shown=list.filter(function(c){return (!onlyLive||c.live)&&(!s||norm(c.name).indexOf(s)>-1||c.slug.indexOf(s)>-1)});
+  count.textContent=shown.length+' نتيجة';count.className='muted2';
+  grid.textContent='';
+  if(!shown.length)grid.append(h('div',{class:'empty',style:'grid-column:1/-1',text:onlyLive?'ما فيه أحد يبث الآن.':'ما فيه نتائج لهذا الاسم.'}));
+  shown.forEach(function(c){grid.append(card(c))});
+}
+search.addEventListener('input',function(){q=search.value;if(D)render()});
+chipAll.addEventListener('click',function(){onlyLive=false;if(D)render()});
+chipLive.addEventListener('click',function(){onlyLive=true;if(D)render()});
+function load(first){
+  M.loadAll().then(function(d){var s=JSON.stringify(d.creators);if(s!==sig||first){sig=s;D=d;render()}}).catch(function(){if(!D){D=M.demo();render()}});
+}
+load(true);
+setInterval(load,30000);
+})();
+</script>
+</body>
+</html>

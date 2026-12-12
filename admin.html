@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#060403">
 <title>لوحة تحكم MT TIMES</title>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="padding-bottom:40px">
 <div id="app"><main class="wrap" id="root"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -17,52 +18,54 @@
 <script>
 (function(){
 'use strict';
-var M=window.MT,h=M.h,$=M.$,root=$('#root'),user=null,D=null,tab='news',draft={},tt=0;
-M.bg();
-var KINDS={news:'news',streamers:'streamer',photos:'photo',links:'link'};
-var TITLES={news:'الأخبار',streamers:'البثوث',photos:'الصور والمقاطع',links:'الروابط',general:'عام'};
+var M=window.MT,h=M.h,$=M.$,root=$('#root'),user=null,D=null,tab='live',draft={},tt=0,qsearch='';
+document.body.insertBefore(h('div',{id:'bg','aria-hidden':'true'},[h('div',{class:'img'}),h('div',{class:'shade'})]),document.body.firstChild);
+var KINDS={news:'news',photos:'photo',links:'link'};
+var TITLES={live:'المباشر',creators:'المبدعين',news:'الأخبار',photos:'الصور والمقاطع',quiz:'الأسئلة',links:'الروابط',general:'عام'};
 var FIELDS={
-  news:[['title','العنوان'],['tag','التصنيف (مثل: عام، تحديثات)'],['date','التاريخ','date'],['body','التفاصيل','area'],['pin','تثبيت في الأعلى','check'],['media','مقطع أو صورة','media']],
-  streamers:[['name','اسم الستريمر'],['ch','اسم الشخصية'],['url','رابط قناته على كيك (https://kick.com/اسم_القناة)','url'],['title','عنوان البث الحالي'],['live','يبث الآن','check'],['media','مقطع أو صورة (اختياري)','media']],
+  news:[['title','العنوان'],['tag','التصنيف (مثل: عام، تحديثات)'],['date','التاريخ','date'],['body','التفاصيل','area'],['pin','تثبيت في الأعلى','check'],['hot','أقوى حدث (يظهر في بطاقة «أقوى حدث» بالرئيسية)','check'],['media','مقطع أو صورة','media']],
   photos:[['caption','الوصف'],['media','المقطع أو الصورة','media'],['date','التاريخ','date']],
   links:[['name','اسم الرابط (مثل: ديسكورد)'],['url','الرابط (https://)','url']]
 };
-function toast(msg,bad){var old=$('.toast');if(old)old.remove();var t=h('div',{class:'toast'+(bad?' bad':''),role:'status',text:msg});document.body.append(t);clearTimeout(tt);tt=setTimeout(function(){t.remove()},bad?6000:2500)}
+function toast(msg,bad){var old=$('.toast');if(old)old.remove();var t=h('div',{class:'toast'+(bad?' bad':''),role:'status',text:msg});document.body.append(t);clearTimeout(tt);tt=setTimeout(function(){t.remove()},bad?6000:2200)}
 function errMsg(e){var m=(e&&e.message)||'';
-  if(/row-level|permission|policy|JWT|PGRST116|0 rows/i.test(m+(e.code||'')))return 'ما عندك صلاحية الحفظ. تأكد أن إيميلك في ملف setup.sql هو نفس إيميل الدخول.';
+  if(/permission denied for table/i.test(m))return 'الجدول ما عنده صلاحيات. شغّل أوامر GRANT في Supabase.';
+  if(/row-level|policy|JWT|PGRST116|0 rows/i.test(m+(e.code||'')))return 'ما عندك صلاحية الحفظ. تأكد أن إيميلك هو نفس إيميل setup.sql.';
   return 'تعذر الحفظ: '+(m||'خطأ غير معروف');}
 function reload(){return M.sb.from('items').select('id,kind,data,created_at,updated_at').order('created_at',{ascending:false}).then(function(r){if(r.error)throw r.error;D=M.shape(r.data||[]);draw()}).catch(function(e){toast('تعذر تحميل البيانات: '+(e.message||''),true)})}
-function shrink(file){return new Promise(function(res,rej){
+function shrink(file,max){return new Promise(function(res,rej){
   var img=new Image(),u=URL.createObjectURL(file);
-  img.onload=function(){var r=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  img.onload=function(){var r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('تعذر ضغط الصورة'))},'image/jpeg',.82)};
   img.onerror=function(){rej(new Error('تعذر قراءة الصورة'))};img.src=u})}
-function upload(file){
+function upload(file,max){
   if(file.size>50*1024*1024)return Promise.reject(new Error('الملف أكبر من 50 ميجا. صغّره أو استخدم رابط يوتيوب.'));
   var ext=((file.name.split('.').pop())||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin',ct=file.type||'application/octet-stream';
   var prep=Promise.resolve(file);
-  if(/^image\/(jpeg|png|webp)$/.test(file.type)){prep=shrink(file);ct='image/jpeg';ext='jpg'}
+  if(/^image\/(jpeg|png|webp)$/.test(file.type)){prep=shrink(file,max||1600);ct='image/jpeg';ext='jpg'}
   return prep.then(function(blob){
     var path=new Date().getFullYear()+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
     return M.sb.storage.from('media').upload(path,blob,{contentType:ct,cacheControl:'31536000'}).then(function(r){
       if(r.error)throw r.error;return M.sb.storage.from('media').getPublicUrl(path).data.publicUrl})});
 }
+/* f = [المفتاح, العنوان, النوع, خيارات] */
 function fieldEl(f,data,uid,onLive){
   var k=f[0],label=f[1],type=f[2]||'text',id=uid+k;
   if(type==='check'){var c=h('input',{type:'checkbox',id:id});c.checked=!!data[k];c.addEventListener('change',function(){data[k]=c.checked;if(onLive&&k==='live')onLive()});return h('label',{class:'ck'},[c,label])}
   if(type==='media'){
+    var imgOnly=f[3]==='img';
     var inp=h('input',{type:'url',id:id,dir:'ltr',placeholder:'https://... أو ارفع ملف',value:data[k]||''}),prev=h('div',{class:'prev'}),st=h('span',{class:'muted2'});
     function showPrev(){prev.textContent='';var m=M.media(data[k]);if(m)prev.append(h('div',{class:'media'},[m]))}
     inp.addEventListener('change',function(){data[k]=inp.value.trim();showPrev()});
-    var file=h('input',{type:'file',id:id+'f',accept:'image/*,video/mp4,video/webm,video/quicktime'});
+    var file=h('input',{type:'file',id:id+'f',accept:imgOnly?'image/*':'image/*,video/mp4,video/webm,video/quicktime'});
     file.addEventListener('change',function(){var fl=file.files[0];if(!fl)return;st.textContent='جارٍ الرفع...';
-      upload(fl).then(function(url){data[k]=url;inp.value=url;st.textContent='تم الرفع. اضغط «حفظ» لتثبيته.';showPrev()}).catch(function(e){st.textContent='';toast(e&&e.message?e.message:'تعذر الرفع',true)}).then(function(){file.value=''})});
+      upload(fl,imgOnly?600:1600).then(function(url){data[k]=url;inp.value=url;st.textContent='تم الرفع. اضغط «حفظ» لتثبيته.';showPrev()}).catch(function(e){st.textContent='';toast(e&&e.message?e.message:'تعذر الرفع',true)}).then(function(){file.value=''})});
     showPrev();
     return h('div',{class:'mediabox'},[h('label',{},[label,inp]),h('div',{class:'line'},[file,h('button',{class:'btn sm',type:'button',onclick:function(){data[k]='';inp.value='';showPrev()},text:'إزالة'}),st]),prev]);
   }
-  var el=type==='area'?h('textarea',{id:id}):h('input',{type:type,id:id,dir:type==='date'?'ltr':'auto'});
-  el.value=data[k]||'';el.addEventListener('input',function(){data[k]=el.value});
+  var el=type==='area'?h('textarea',{id:id}):h('input',{type:type,id:id,dir:(type==='date'||type==='number')?'ltr':'auto',step:type==='number'?'0.5':null,min:type==='number'?'0':null,inputmode:type==='number'?'decimal':null});
+  el.value=data[k]==null?'':data[k];el.addEventListener('input',function(){data[k]=el.value});
   return h('label',{},[label,el]);
 }
 function clean(data){var o=Object.assign({},data);delete o.id;delete o.created_at;return o}
@@ -72,8 +75,12 @@ function saveItem(kind,item,data,btn){
                :M.sb.from('items').insert({kind:kind,data:payload}).select().single();
   return q.then(function(r){if(r.error)throw r.error;toast('تم الحفظ');draft[tab]=false;return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){btn.disabled=false});
 }
+function twoStep(btn,label,fn){
+  btn.addEventListener('click',function(){
+    if(!btn.getAttribute('data-sure')){btn.setAttribute('data-sure','1');btn.textContent='تأكيد؟';setTimeout(function(){btn.removeAttribute('data-sure');btn.textContent=label},3500);return}
+    btn.removeAttribute('data-sure');btn.textContent=label;fn(btn)});
+}
 function delItem(item,btn){
-  if(!btn.getAttribute('data-sure')){btn.setAttribute('data-sure','1');btn.textContent='تأكيد الحذف؟';setTimeout(function(){btn.removeAttribute('data-sure');btn.textContent='حذف'},3500);return}
   btn.disabled=true;
   M.sb.from('items').delete().eq('id',item.id).then(function(r){if(r.error)throw r.error;toast('تم الحذف');return reload()}).catch(function(e){toast(errMsg(e),true);btn.disabled=false});
 }
@@ -82,34 +89,131 @@ function editor(tabKey,item){
   var card=h('div',{class:'row'});
   var save=h('button',{class:'btn primary sm',text:item.id?'حفظ':'إضافة'}),acts=h('div',{class:'acts'},[save]);
   save.addEventListener('click',function(){saveItem(kind,item,data,save)});
-  FIELDS[tabKey].forEach(function(f){card.append(fieldEl(f,data,uid,item.id?function(){saveItem(kind,item,data,save)}:null))});
-  if(item.id){var d=h('button',{class:'btn danger sm',text:'حذف'});d.addEventListener('click',function(){delItem(item,d)});acts.append(d)}
+  FIELDS[tabKey].forEach(function(f){card.append(fieldEl(f,data,uid))});
+  if(item.id){var d=h('button',{class:'btn danger sm',text:'حذف'});twoStep(d,'حذف',function(){delItem(item,d)});acts.append(d)}
   else acts.append(h('button',{class:'btn sm',onclick:function(){draft[tabKey]=false;draw()},text:'إلغاء'}));
   card.append(acts);return card;
 }
+
+/* ===== حفظ المبدعين ===== */
+function payload(c){var p={name:c.name,slug:c.slug,url:c.url,x:c.x||'',photo:c.photo||'',live:!!c.live,hours:Number(c.hours)||0,hide:!!c.hide};
+  if(c.isDefault&&c.defSlug&&c.slug!==c.defSlug)p.replaces=c.defSlug;return p}
+function persist(c){
+  c._p=(c._p||Promise.resolve()).catch(function(){}).then(function(){
+    var data=payload(c),now=new Date().toISOString();
+    return c.id?M.sb.from('items').update({data:data,updated_at:now}).eq('id',c.id).select('id').single()
+               :M.sb.from('items').insert({kind:'streamer',data:data}).select('id').single()
+  }).then(function(r){if(r.error)throw r.error;c.id=r.data.id;return c});
+  return c._p}
+function slugOf(v){v=(v||'').trim();var s=M.kickSlug(v);if(s)return s;v=v.replace(/^@/,'').replace(/^https?:\/\/(www\.)?kick\.com\//i,'').replace(/[/?#].*$/,'');return /^[A-Za-z0-9_-]{2,40}$/.test(v)?v:''}
+
+function creatorEditor(c,isNew){
+  var d={name:c.name||'',kick:c.slug||'',x:c.x||'',photo:c.photo||'',live:!!c.live,hours:c.hours||0,hide:!!c.hide},u='c'+(c.key||'new')+'-';
+  var save=h('button',{class:'btn primary sm',text:isNew?'إضافة':'حفظ'}),acts=h('div',{class:'acts'},[save]);
+  save.addEventListener('click',function(){
+    var slug=slugOf(d.kick),name=(d.name||'').trim();
+    if(!name){toast('اكتب الاسم',true);return}
+    if(!slug){toast('اسم قناة كيك غير صحيح. اكتب مثل: firas',true);return}
+    var t=c;
+    if(isNew){var ex=D.creators.filter(function(z){return z.slug===slug})[0];t=ex||{key:slug,isDefault:false,defSlug:'',id:null}}
+    t.name=name;t.slug=slug;t.url='https://kick.com/'+slug;t.x=(d.x||'').trim();t.photo=(d.photo||'').trim();t.live=!!d.live;t.hours=Number(d.hours)||0;t.hide=!!d.hide;
+    save.disabled=true;persist(t).then(function(){toast('تم الحفظ');draft.creators=false;return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){save.disabled=false});
+  });
+  var kids=[fieldEl(['name','الاسم'],d,u),fieldEl(['kick','قناة كيك (اسم القناة مثل firas، أو الرابط)'],d,u),fieldEl(['x','حساب X (مثل @name أو الرابط، اتركه فاضي لإخفاء الزر)'],d,u),
+    fieldEl(['photo','الصورة','media','img'],d,u),fieldEl(['hours','ساعات البث','number'],d,u),fieldEl(['live','يبث الآن','check'],d,u),fieldEl(['hide','إخفاء من الموقع','check'],d,u)];
+  if(!isNew&&c.id){var del=h('button',{class:'btn danger sm',text:c.isDefault?'إرجاع للافتراضي':'حذف'});twoStep(del,del.textContent,function(){delItem(c,del)});acts.append(del)}
+  if(isNew)acts.append(h('button',{class:'btn sm',onclick:function(){draft.creators=false;draw()},text:'إلغاء'}));
+  return h('div',{class:'body'},kids.concat([acts]));
+}
+function creatorsTab(){
+  var wrap=h('div',{class:'rows'});
+  var s=h('input',{type:'search',id:'cs',placeholder:'ابحث عن مبدع...',dir:'auto',value:qsearch}),list=h('div',{class:'rows'});
+  function fill(){list.textContent='';var q=qsearch.trim().toLowerCase();
+    D.creators.filter(function(c){return !q||c.name.toLowerCase().indexOf(q)>-1||c.slug.indexOf(q)>-1}).forEach(function(c){
+      var det=h('details',{class:'cr'},[h('summary',{},[M.avatar(c,'sm'),h('span',{class:'nm',text:c.name}),c.live?h('span',{class:'badge'},[h('i'),'مباشر']):null,c.hide?h('span',{class:'muted2',text:'مخفي'}):null])]);
+      var built=false;det.addEventListener('toggle',function(){if(det.open&&!built){built=true;det.append(creatorEditor(c,false))}});list.append(det)})}
+  s.addEventListener('input',function(){qsearch=s.value;fill()});fill();
+  wrap.append(h('button',{class:'btn primary',type:'button',onclick:function(){draft.creators=true;draw()},text:'+ إضافة مبدع'}),
+    draft.creators?h('div',{class:'row'},[creatorEditor({key:'new'},true)]):null,s,list);
+  return wrap}
+
+/* ===== تبويب المباشر (تحكم سريع) ===== */
+function liveTab(){
+  var wrap=h('div',{class:'rows'}),status=h('div',{class:'muted2',role:'status',text:'التغييرات هنا تُحفظ فوراً.'});
+  function saved(){var d=new Date();status.textContent='تم الحفظ '+d.toLocaleTimeString('ar-u-nu-latn',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+  function fail(e){status.textContent=errMsg(e);toast(errMsg(e),true)}
+  var summary=h('div',{class:'pn',style:'display:grid;gap:4px'});
+  function sum(){var S=M.stats(D);summary.textContent='';
+    summary.append(h('div',{},[h('b',{text:S.live.length+' يبثون الآن'}),S.live.length?h('span',{class:'muted2',text:' · '+S.live.slice(0,6).map(function(c){return c.name}).join('، ')}):null]),
+      h('div',{class:'muted2',text:S.top?'أكثر ستريمر ساعات: '+S.top.name+' ('+M.fmtHours(S.top.hours)+' ساعة)':'ما فيه ساعات مسجلة بعد. اكتب الساعات قدام الأسماء.'}))}
+  var s=h('input',{type:'search',id:'ls',placeholder:'ابحث عن مبدع...',dir:'auto'}),list=h('div',{class:'rows',style:'gap:8px'});
+  var offAll=h('button',{class:'btn danger sm',type:'button',text:'إيقاف كل البثوث'}),zero=h('button',{class:'btn danger sm',type:'button',text:'تصفير الساعات'});
+  twoStep(offAll,'إيقاف كل البثوث',function(){var a=D.creators.filter(function(c){return c.live});if(!a.length){toast('ما فيه أحد يبث');return}
+    offAll.disabled=true;Promise.all(a.map(function(c){c.live=false;return persist(c)})).then(function(){saved();draw()}).catch(fail).then(function(){offAll.disabled=false})});
+  twoStep(zero,'تصفير الساعات',function(){var a=D.creators.filter(function(c){return c.hours>0});if(!a.length){toast('ما فيه ساعات');return}
+    zero.disabled=true;Promise.all(a.map(function(c){c.hours=0;return persist(c)})).then(function(){saved();draw()}).catch(fail).then(function(){zero.disabled=false})});
+  D.creators.filter(function(c){return !c.hide}).concat(D.creators.filter(function(c){return c.hide})).forEach(function(c){
+    var sw=h('input',{type:'checkbox','aria-label':'يبث الآن: '+c.name}),hrs=h('input',{type:'number',min:'0',step:'0.5',inputmode:'decimal',dir:'ltr',placeholder:'ساعات','aria-label':'ساعات '+c.name,value:c.hours?String(c.hours):''});
+    sw.checked=!!c.live;
+    sw.addEventListener('change',function(){c.live=sw.checked;persist(c).then(function(){saved();sum()}).catch(function(e){sw.checked=!sw.checked;c.live=sw.checked;fail(e)})});
+    hrs.addEventListener('change',function(){var v=Number(hrs.value)||0;c.hours=v;persist(c).then(function(){saved();sum()}).catch(fail)});
+    list.append(h('div',{class:'qrow','data-n':(c.name+' '+c.slug).toLowerCase(),style:c.hide?'opacity:.5':null},[M.avatar(c,'sm'),h('span',{class:'nm',text:c.name}),h('div',{class:'ctl'},[hrs,h('label',{class:'sw'},[sw,h('span')])])]))});
+  s.addEventListener('input',function(){var q=s.value.trim().toLowerCase();Array.prototype.forEach.call(list.children,function(r){r.hidden=!!q&&r.getAttribute('data-n').indexOf(q)<0})});
+  sum();
+  wrap.append(summary,h('div',{class:'acts'},[offAll,zero]),status,s,list);
+  return wrap}
+
+/* ===== الأسئلة الخاصة بالسيرفر ===== */
+function saveSettings(patch,btn){
+  var st=D.settings||{},data=Object.assign({name:'MT TIMES',tag:'',alert:''},clean(st));patch(data);
+  if(btn)btn.disabled=true;
+  var q=st.id?M.sb.from('items').update({data:data,updated_at:new Date().toISOString()}).eq('id',st.id).select().single():M.sb.from('items').insert({kind:'settings',data:data}).select().single();
+  return q.then(function(r){if(r.error)throw r.error;toast('تم الحفظ');return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){if(btn)btn.disabled=false});
+}
+function quizEditor(item,idx){
+  var o=item.o||[],d={q:item.q||'',o1:o[0]||'',o2:o[1]||'',o3:o[2]||'',o4:o[3]||'',a:String((item.a|0)+1),e:item.e||''};
+  var sel=h('select',{id:'qa'+idx},[1,2,3,4].map(function(n){return h('option',{value:String(n),text:'الجواب الصحيح: الخيار '+n,selected:String(n)===d.a})}));
+  sel.addEventListener('change',function(){d.a=sel.value});
+  var save=h('button',{class:'btn primary sm',text:idx<0?'إضافة':'حفظ'}),acts=h('div',{class:'acts'},[save]);
+  save.addEventListener('click',function(){
+    var opts=[d.o1,d.o2,d.o3,d.o4].map(function(x){return (x||'').trim()});
+    if(!d.q.trim()||opts.filter(Boolean).length<2||!opts[Number(d.a)-1]){toast('اكتب السؤال وخيارين على الأقل، والجواب الصحيح لازم يكون مكتوب',true);return}
+    var obj={q:d.q.trim(),o:opts.filter(Boolean),a:0,e:(d.e||'').trim()};obj.a=obj.o.indexOf(opts[Number(d.a)-1]);
+    saveSettings(function(data){var arr=(data.quiz||[]).slice();if(idx<0)arr.push(obj);else arr[idx]=obj;data.quiz=arr},save).then(function(){draft.quiz=false;draw()})});
+  if(idx>=0){var del=h('button',{class:'btn danger sm',text:'حذف'});twoStep(del,'حذف',function(){saveSettings(function(data){var arr=(data.quiz||[]).slice();arr.splice(idx,1);data.quiz=arr},del)});acts.append(del)}
+  else acts.append(h('button',{class:'btn sm',onclick:function(){draft.quiz=false;draw()},text:'إلغاء'}));
+  var u='q'+idx+'-';
+  return h('div',{class:'row'},[fieldEl(['q','السؤال'],d,u),fieldEl(['o1','الخيار 1'],d,u),fieldEl(['o2','الخيار 2'],d,u),fieldEl(['o3','الخيار 3 (اختياري)'],d,u),fieldEl(['o4','الخيار 4 (اختياري)'],d,u),h('label',{},['الجواب الصحيح',sel]),fieldEl(['e','شرح الجواب (يظهر بعد الإجابة)','area'],d,u),acts])}
+function quizTab(){
+  var arr=(D.settings&&D.settings.quiz)||[];
+  var w=h('div',{class:'rows'},[h('p',{class:'muted2',text:'هذي أسئلة خاصة بسيرفر MT. تضاف تلقائياً مع الأسئلة الجاهزة في «تحدي الأسئلة».'}),
+    h('button',{class:'btn primary',type:'button',onclick:function(){draft.quiz=true;draw()},text:'+ إضافة سؤال'}),draft.quiz?quizEditor({},-1):null]);
+  arr.forEach(function(it,i){w.append(quizEditor(it,i))});
+  if(!arr.length&&!draft.quiz)w.append(h('p',{class:'muted2',text:'ما أضفت أسئلة بعد.'}));
+  return w}
+
 function general(){
   var st=D.settings||{},data=Object.assign({name:'MT TIMES',tag:'',alert:''},st);
   var save=h('button',{class:'btn primary sm',text:'حفظ'});
-  save.addEventListener('click',function(){
-    save.disabled=true;var payload=clean(data);
-    var q=st.id?M.sb.from('items').update({data:payload,updated_at:new Date().toISOString()}).eq('id',st.id).select().single():M.sb.from('items').insert({kind:'settings',data:payload}).select().single();
-    q.then(function(r){if(r.error)throw r.error;toast('تم الحفظ');return reload()}).catch(function(e){toast(errMsg(e),true)}).then(function(){save.disabled=false})});
+  save.addEventListener('click',function(){saveSettings(function(d){d.name=data.name;d.tag=data.tag;d.alert=data.alert},save)});
   return h('div',{class:'rows'},[h('div',{class:'row'},[
     fieldEl(['name','اسم الموقع'],data,'g-'),fieldEl(['tag','وصف قصير تحت العنوان'],data,'g-'),
     fieldEl(['alert','تنبيه عاجل (يظهر أعلى الموقع، اتركه فاضي لإخفائه)'],data,'g-'),h('div',{class:'acts'},[save])])]);
 }
+var HELP={live:'أسرع مكان: شغّل «يبث الآن» وحدد الساعات قدام كل اسم. الموقع يعرض المباشرين وأكثر ستريمر ساعات تلقائياً.',creators:'اضغط على اسم المبدع لتعديل رابط كيك وحساب X وصورته.',quiz:'',news:'اضغط «حفظ» بعد كل تعديل. علّم «أقوى حدث» على الخبر اللي تبيه يطلع في الرئيسية.',photos:'اضغط «حفظ» بعد كل تعديل.',links:'تظهر في أسفل الصفحة الرئيسية.',general:''};
 function draw(){
-  root.textContent='';
-  var tabs=h('div',{class:'tabs'},Object.keys(TITLES).map(function(k){return h('button',{'aria-pressed':String(tab===k),onclick:function(){tab=k;draw()},text:TITLES[k]})}));
+  var y=window.scrollY;root.textContent='';
+  var tabs=h('div',{class:'tabs'},Object.keys(TITLES).map(function(k){return h('button',{type:'button','aria-pressed':String(tab===k),onclick:function(){tab=k;draw()},text:TITLES[k]})}));
   var body;
-  if(tab==='general')body=general();
+  if(tab==='general')body=general();else if(tab==='live')body=liveTab();else if(tab==='creators')body=creatorsTab();else if(tab==='quiz')body=quizTab();
   else{
     var list=D[tab]||[];
     body=h('div',{class:'rows'},[h('button',{class:'btn primary',onclick:function(){draft[tab]=true;draw()},text:'+ إضافة'}),draft[tab]?editor(tab,{}):null].concat(list.map(function(it){return editor(tab,it)})));
     if(!list.length&&!draft[tab])body.append(h('p',{class:'muted2',text:'ما فيه عناصر بعد. اضغط «إضافة».'}));
   }
-  root.append(h('div',{class:'adminhead'},[h('h1',{text:'لوحة تحكم MT TIMES'}),h('div',{class:'acts'},[h('a',{class:'btn sm',href:'index.html',text:'عرض الموقع'}),h('button',{class:'btn sm',onclick:function(){M.sb.auth.signOut()},text:'تسجيل الخروج'})])]),
-    h('div',{class:'panel2'},[tabs,h('p',{class:'muted2',text:tab==='streamers'?'تغيير «يبث الآن» يُحفظ فوراً ويظهر للزوار خلال ثواني. باقي التعديلات تحتاج زر الحفظ.':'اضغط «حفظ» بعد كل تعديل. الزوار يشوفون المقطع فقط، وأدوات الرفع لك وحدك.'}),body]));
+  root.append(h('div',{class:'adminhead'},[h('h1',{text:'لوحة تحكم MT TIMES'}),h('div',{class:'acts'},[h('a',{class:'btn sm',href:'index.html',text:'عرض الموقع'}),h('button',{class:'btn sm',type:'button',onclick:function(){M.sb.auth.signOut()},text:'تسجيل الخروج'})])]),
+    h('div',{class:'panel2'},[tabs,HELP[tab]?h('p',{class:'muted2',text:HELP[tab]}):null,body]));
+  window.scrollTo(0,y);
 }
 function login(msg){
   root.textContent='';
