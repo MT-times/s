@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060403">
 <title>ركن الألعاب | MT TIMES</title>
-<meta name="description" content="تحدي أسئلة عن الرول بلاي وقراند، ولغز جديد كل يوم من MT TIMES.">
+<meta name="description" content="تحدي أسئلة سيرفر MT بأربعة مستويات صعوبة، ولعبة مين هذي الشخصية من نص وجهها.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,173 +20,197 @@
 <script>
 (function(){
 'use strict';
-var M=window.MT,h=M.h,$=M.$,root=$('#pub'),custom=[],timer=0;
+var M=window.MT,h=M.h,$=M.$,root=$('#pub'),D=null,timer=0,level=2;
 M.chrome('game');
 
-/* الأسئلة: [السؤال، [الإجابة الصحيحة، خطأ، خطأ، خطأ]، الشرح]. الترتيب يُخلط عند اللعب. */
+/* [الصعوبة 1-4، السؤال، [الصحيح، خطأ، خطأ، خطأ]، الشرح] */
 var BANK=[
-['شنو معنى RDM في الرول بلاي؟',['قتل عشوائي بدون سبب داخل القصة','ركض سريع في المدينة','رفع الدرع والصحة','سرقة سيارة بدون مفاتيح'],'RDM هو Random Deathmatch: تقتل لاعب بدون أي سبب أو قصة تبرره.'],
-['شنو معنى VDM؟',['دهس لاعب بالسيارة بدون سبب','قيادة السيارة بسرعة عالية فقط','بيع سيارة لاعب ثاني','تصليح السيارات في الورشة'],'VDM هو Vehicle Deathmatch: استخدام السيارة كسلاح بدون سبب RP.'],
-['شنو تعني قاعدة NLR (الحياة الجديدة)؟',['بعد موتك تنسى ما حصل قبله ولا ترجع لمكان الحادثة','تبدأ حساب جديد كل أسبوع','تغيّر اسم شخصيتك بعد كل سطو','تسجّل خروج بعد كل قتال'],'بعد ما تموت وتنعاش، شخصيتك تنسى أسباب موتها ولا تنتقم ولا ترجع لنفس الموقف.'],
-['شنو الميتا قيمنق (Metagaming)؟',['استخدام معلومة عرفتها خارج اللعبة داخل شخصيتك','لعب اللعبة بأعلى إعدادات','اللعب مع أكثر من لاعب','تسجيل المقاطع أثناء اللعب'],'مثل لو شفت مكان أحد في بث ثاني وروحت له. شخصيتك ما تعرف هذي المعلومة.'],
-['شنو الباور قيمنق (Powergaming)؟',['تفرض فعل على لاعب بدون ما تعطيه فرصة يرد، أو تتصرف تصرف خارق','تجمع أكبر عدد من الأسلحة','تزيد سرعة السيارة بالتعديلات','اللعب بشخصيتين بنفس الوقت'],'الرول بلاي تفاعل بين اثنين. لا تقرر نتيجة الموقف بدل الطرف الثاني.'],
-['شنو معنى OOC؟',['خارج الشخصية (كلام بين اللاعبين الحقيقيين)','داخل الشخصية','طلب نجدة','نظام سلاح'],'OOC هو Out Of Character، والعكس IC أي داخل الشخصية.'],
-['شنو معنى IC؟',['داخل الشخصية (كلام وتصرف الشخصية)','أمر إعادة الاتصال','اسم سيارة','مستوى الصحة'],'IC هو In Character: كل ما تقوله وتفعله بصفتك الشخصية.'],
-['في أغلب سيرفرات الرول بلاي، أمر /me يستخدم لـ؟',['وصف فعل تقوم به شخصيتك','إرسال رسالة للإدارة','حفظ مكانك','تغيير ملابسك'],'مثل: /me يفتح الباب ويدخل الغرفة. الأمر يكتب الفعل للي حولك.'],
-['شنو الـ Combat Logging؟',['الخروج من اللعبة أثناء موقف RP للهروب منه','تسجيل اللعب في ملف','لعب بصوت عالي','حفظ الاشتباك في سجل'],'هذا تهرّب من القصة وممنوع، لأنه يخرب على الطرف الثاني.'],
-['شنو الـ FearRP؟',['تتصرف بخوف واقعي لما أحد يهددك بسلاح','تخوف الناس بصوتك','تهرب من الشرطة دايماً','تلبس قناع'],'شخصيتك تخاف على حياتها. ما تقاوم مسدس موجه عليك وكأنك ما تهتم.'],
-['شنو الـ Cop Baiting؟',['استفزاز الشرطة عمداً بدون سبب RP','مساعدة الشرطة في القبض','التبليغ عن جريمة','دفع غرامة'],'تستفز الشرطة عشان تطاردك بس، بدون قصة. وهذا مخالفة في أغلب السيرفرات.'],
-['شنو معنى Roleplay؟',['تقمص شخصية داخل عالم اللعبة','سباق سيارات','بناء بيوت','تسجيل مقاطع'],'تعيش قصة شخصيتك: لها اسم وعمل وعلاقات، وتتصرف كأنها حقيقية.'],
-['شنو المنطقة الآمنة (Green Zone) في السيرفرات؟',['مكان ممنوع فيه القتال والجرائم','مكان فيه أسلحة مجانية','حديقة عامة بس','موقف سيارات الإدارة'],'عادة تكون حول المستشفى والمواقع المهمة، والجرائم فيها ممنوعة.'],
-['إذا شفت لاعب يخالف القوانين، الأفضل؟',['تسجل مقطع دليل وترفع بلاغ للإدارة','تنتقم منه مباشرة','تكتب عنه بالمحادثة العامة','تترك السيرفر'],'الدليل يساعد الإدارة تتصرف صح، والانتقام نفسه مخالفة.'],
-['انقطع النت عليك وأنت في موقف RP. الصح؟',['ترجع وتبلغ الطرف الثاني أو الإدارة بصدق','تتجاهل الموضوع','تغيّر اسمك','تفتح حساب ثاني'],'الصدق مهم. الانسحاب بدون إبلاغ يضيع تجربة الطرف الثاني.'],
-['شنو اسم المدينة الرئيسية في GTA V؟',['لوس سانتوس','ليبرتي سيتي','فايس سيتي','سان فييرو'],'Los Santos هي المدينة في ولاية سان أندرياس الخيالية.'],
-['في أي ولاية خيالية تقع أحداث GTA V؟',['سان أندرياس','كاليفورنيا','فلوريدا','نيفادا'],'ولاية San Andreas الخيالية مستوحاة من كاليفورنيا.'],
-['مين الشخصيات الثلاث الرئيسية في قصة GTA V؟',['مايكل وفرانكلين وتريفور','كارل وتومي وكلود','نيكو ولويس وجوني','أنطونيو وفيك وليو'],'Michael وFranklin وTrevor، وتنتقل بينهم أثناء القصة.'],
-['في أي سنة صدرت GTA V لأول مرة؟',['2013','2009','2016','2011'],'صدرت في سبتمبر 2013 على بلايستيشن 3 وإكس بوكس 360.'],
-['مين الشركة المطورة لسلسلة GTA؟',['روكستار قيمز','يوبيسوفت','إلكترونيك آرتس','كابكوم'],'Rockstar Games هي المطور والناشر.'],
-['شنو اسم أعلى جبل في خريطة GTA V؟',['جبل شيليد','جبل غوردو','جبل جوسيب','جبل زانكودو'],'Mount Chiliad هو أعلى قمة في الخريطة.'],
-['شنو اختصار LSPD؟',['شرطة لوس سانتوس','حرس لوس سانتوس','لواء الإنقاذ','قسم النقل'],'Los Santos Police Department.'],
-['شنو FiveM؟',['تعديل يتيح سيرفرات مخصصة لـ GTA V غالباً للرول بلاي','نسخة GTA الخامسة للجوال','متجر ألعاب','أداة تسجيل'],'FiveM يسمح بسيرفرات خاصة بأنظمة ووظائف مثل سيرفرات الرول بلاي.'],
-['أي مصرف أشهر لسطوات المصارف الصغيرة في GTA V؟',['فليكا','ميز بنك','بنك الراجحي','بنك الأهلي'],'Fleeca Bank من أشهر فروع البنوك في اللعبة.'],
-['أي مدينة نعتمد توقيتها في ساعة MT TIMES؟',['مكة المكرمة','الكويت','دبي','القاهرة'],'الساعة في الموقع تتحدث كل ثانية بتوقيت مكة المكرمة.'],
-['فرق التوقيت بين مكة المكرمة وتوقيت غرينتش؟',['+3 ساعات','+1 ساعة','+5 ساعات','+8 ساعات'],'مكة المكرمة على توقيت UTC+3 طوال السنة.'],
-['شنو المنصة اللي نعرض منها بث المبدعين في الموقع؟',['كيك Kick','سناب شات','واتساب','تيك توك لايف'],'نعرض روابط قنوات كيك للمبدعين.'],
-['شنو حساب MT TIMES على X؟',['@mttimes_','@mt_times','@timesmt','@mttimes'],'حسابنا الرسمي على X هو @mttimes_.'],
-['شنو معنى AFK؟',['بعيد عن الكيبورد (غايب مؤقتاً)','لعبة جديدة','فريق قوي','اتصال سريع'],'Away From Keyboard: يعني اللاعب غايب شوي.'],
-['شنو معنى GG؟',['لعبة حلوة (Good Game)','قتال قوي','قيم جديد','قوة عالية'],'يقولونها بعد نهاية اللعب احتراماً للطرف الثاني.'],
-['شنو الـ Ping (البنق) في الألعاب؟',['زمن استجابة الاتصال بالسيرفر','عدد اللاعبين','حجم اللعبة','جودة الصورة'],'كل ما قل البنق كان الاتصال أسرع وأحسن.'],
-['شنو الـ FPS؟',['عدد الصور (الإطارات) في الثانية','نوع سلاح','مستوى اللاعب','اسم سيرفر'],'كل ما زاد الـ FPS كانت اللعبة أنعم.'],
-['شنو الـ Lag؟',['تأخر وتقطيع بسبب ضعف الاتصال أو الجهاز','تحديث اللعبة','فوز كبير','مستوى جديد'],'يحصل لما الاتصال أو الجهاز ما يلحق على اللعبة.'],
-['شنو الـ NPC؟',['شخصية في اللعبة ما يتحكم بها لاعب','لاعب محترف','نوع سيارة','أمر إداري'],'Non-Player Character: شخصيات تحركها اللعبة نفسها.'],
-['شنو الـ Respawn؟',['رجوع اللاعب أو العنصر للعبة بعد الموت أو الاختفاء','حذف حساب','خروج من السيرفر','شراء سلاح'],'بعد الموت تظهر من جديد في نقطة معينة.'],
-['شنو الـ Clip؟',['مقطع قصير من اللعب أو البث','لعبة جديدة','أمر إداري','نوع سلاح'],'مثل مقاطع كيك اللي تنتشر بعد الأحداث القوية.'],
-['شنو الـ Streamer؟',['شخص يبث لعبه مباشرة للمتابعين','مبرمج ألعاب','لاعب في الفريق الخصم','إداري السيرفر'],'يبث على منصات مثل كيك، والمتابعين يشوفون ويتفاعلون.'],
-['شنو معنى Lootbox أو الصندوق في الألعاب؟',['صندوق فيه جوائز عشوائية','حقيبة ظهر','منزل اللاعب','خريطة'],'تفتحه وتطلع لك جائزة غير مضمونة.'],
-['شنو الـ Cooldown؟',['فترة انتظار قبل ما تستخدم قدرة أو أمر مرة ثانية','قتال قصير','نوع سيارة','إعداد الصوت'],'مثل ما تنتظر ثواني قبل استخدام القدرة مرة ثانية.']
+[1,'شنو معنى MT في اسم السيرفر؟',['مستري تاون (Mystery Town)','ميغا تاون','ماستر تاون','مودرن تاون'],'MT اختصار Mystery Town أو «البلدة الغامضة». هو سيرفر رول بلاي على قراند 5.'],
+[1,'على أي لعبة يشتغل سيرفر MT؟',['قراند 5 (GTA V)','ماينكرافت','فيفا','ببجي'],'السيرفر يشتغل على GTA V عن طريق FiveM.'],
+[1,'شنو معنى RDM في الرول بلاي؟',['قتل عشوائي بدون سبب داخل القصة','ركض سريع في المدينة','رفع الدرع والصحة','سرقة سيارة بدون مفاتيح'],'RDM هو Random Deathmatch: تقتل لاعب بدون أي سبب أو قصة تبرره.'],
+[1,'شنو معنى VDM؟',['دهس لاعب بالسيارة بدون سبب','قيادة السيارة بسرعة عالية فقط','بيع سيارة لاعب ثاني','تصليح السيارات في الورشة'],'VDM هو Vehicle Deathmatch: استخدام السيارة كسلاح بدون سبب RP.'],
+[1,'شنو معنى OOC؟',['خارج الشخصية (كلام بين اللاعبين الحقيقيين)','داخل الشخصية','طلب نجدة','نظام سلاح'],'OOC هو Out Of Character، والعكس IC أي داخل الشخصية.'],
+[1,'شنو معنى IC؟',['داخل الشخصية (كلام وتصرف الشخصية)','أمر إعادة الاتصال','اسم سيارة','مستوى الصحة'],'IC هو In Character: كل ما تقوله وتفعله بصفتك الشخصية.'],
+[1,'شنو معنى Roleplay؟',['تقمص شخصية داخل عالم اللعبة','سباق سيارات','بناء بيوت','تسجيل مقاطع'],'تعيش قصة شخصيتك: لها اسم وعمل وعلاقات، وتتصرف كأنها حقيقية.'],
+[1,'شنو معنى AFK؟',['بعيد عن الكيبورد (غايب مؤقتاً)','لعبة جديدة','فريق قوي','اتصال سريع'],'Away From Keyboard: يعني اللاعب غايب شوي.'],
+[1,'شنو الـ Streamer؟',['شخص يبث لعبه مباشرة للمتابعين','مبرمج ألعاب','لاعب في الفريق الخصم','إداري السيرفر'],'يبث على منصات مثل كيك، والمتابعين يشوفون ويتفاعلون.'],
+[1,'أي منصة نعرض منها بث مبدعي السيرفر في الموقع؟',['كيك Kick','سناب شات','واتساب','تيك توك لايف'],'نعرض روابط قنوات كيك للمبدعين.'],
+[1,'شنو اسم المدينة الرئيسية في GTA V؟',['لوس سانتوس','ليبرتي سيتي','فايس سيتي','سان فييرو'],'Los Santos هي المدينة في ولاية سان أندرياس الخيالية.'],
+[1,'شنو الـ Respawn؟',['رجوع اللاعب للعبة بعد الموت أو الاختفاء','حذف حساب','خروج من السيرفر','شراء سلاح'],'بعد الموت تظهر من جديد في نقطة معينة.'],
+[1,'شنو الـ NPC؟',['شخصية في اللعبة ما يتحكم بها لاعب','لاعب محترف','نوع سيارة','أمر إداري'],'Non-Player Character: شخصيات تحركها اللعبة نفسها.'],
+[1,'شنو الـ Ping (البنق) في الألعاب؟',['زمن استجابة الاتصال بالسيرفر','عدد اللاعبين','حجم اللعبة','جودة الصورة'],'كل ما قل البنق كان الاتصال أسرع.'],
+[1,'شنو الـ Clip؟',['مقطع قصير من اللعب أو البث','لعبة جديدة','أمر إداري','نوع سلاح'],'مثل مقاطع كيك اللي تنتشر بعد الأحداث القوية.'],
+
+[2,'شنو تعني قاعدة NLR (الحياة الجديدة)؟',['بعد موتك تنسى ما حصل قبله ولا ترجع لمكان الحادثة','تبدأ حساب جديد كل أسبوع','تغيّر اسم شخصيتك بعد كل سطو','تسجّل خروج بعد كل قتال'],'بعد ما تموت وتنعاش، شخصيتك تنسى أسباب موتها ولا تنتقم ولا ترجع لنفس الموقف.'],
+[2,'شنو الميتا قيمنق (Metagaming)؟',['استخدام معلومة عرفتها خارج اللعبة داخل شخصيتك','لعب اللعبة بأعلى إعدادات','اللعب مع أكثر من لاعب','تسجيل المقاطع أثناء اللعب'],'مثل لو شفت مكان أحد في بث ثاني وروحت له. شخصيتك ما تعرف هذي المعلومة.'],
+[2,'شنو الباور قيمنق (Powergaming)؟',['تفرض فعل على لاعب بدون ما تعطيه فرصة يرد، أو تتصرف تصرف خارق','تجمع أكبر عدد من الأسلحة','تزيد سرعة السيارة بالتعديلات','اللعب بشخصيتين بنفس الوقت'],'الرول بلاي تفاعل بين اثنين. لا تقرر نتيجة الموقف بدل الطرف الثاني.'],
+[2,'في أغلب سيرفرات الرول بلاي، أمر /me يستخدم لـ؟',['وصف فعل تقوم به شخصيتك','إرسال رسالة للإدارة','حفظ مكانك','تغيير ملابسك'],'مثل: /me يفتح الباب ويدخل الغرفة.'],
+[2,'شنو الـ Combat Logging؟',['الخروج من اللعبة أثناء موقف RP للهروب منه','تسجيل اللعب في ملف','لعب بصوت عالي','حفظ الاشتباك في سجل'],'هذا تهرّب من القصة وممنوع، لأنه يخرب على الطرف الثاني.'],
+[2,'شنو الـ FearRP؟',['تتصرف بخوف واقعي لما أحد يهددك بسلاح','تخوف الناس بصوتك','تهرب من الشرطة دايماً','تلبس قناع'],'شخصيتك تخاف على حياتها. ما تقاوم مسدس موجه عليك وكأنك ما تهتم.'],
+[2,'شنو الـ Cop Baiting؟',['استفزاز الشرطة عمداً بدون سبب RP','مساعدة الشرطة في القبض','التبليغ عن جريمة','دفع غرامة'],'تستفز الشرطة عشان تطاردك بس، بدون قصة.'],
+[2,'شنو المنطقة الآمنة (Green Zone)؟',['مكان ممنوع فيه القتال والجرائم','مكان فيه أسلحة مجانية','حديقة عامة بس','موقف سيارات الإدارة'],'الجرائم فيها ممنوعة عادة، مثل حول المستشفى والمواقع المهمة.'],
+[2,'إذا شفت لاعب يخالف القوانين، الأفضل؟',['تسجل مقطع دليل وترفع بلاغ للإدارة','تنتقم منه مباشرة','تكتب عنه بالمحادثة العامة','تترك السيرفر'],'الدليل يساعد الإدارة تتصرف صح، والانتقام نفسه مخالفة.'],
+[2,'انقطع النت عليك وأنت في موقف RP. الصح؟',['ترجع وتبلغ الطرف الثاني أو الإدارة بصدق','تتجاهل الموضوع','تغيّر اسمك','تفتح حساب ثاني'],'الصدق مهم. الانسحاب بدون إبلاغ يضيع تجربة الطرف الثاني.'],
+[2,'شنو FiveM؟',['تعديل يتيح سيرفرات مخصصة لـ GTA V غالباً للرول بلاي','نسخة GTA الخامسة للجوال','متجر ألعاب','أداة تسجيل'],'FiveM يسمح بسيرفرات خاصة بأنظمة ووظائف مثل سيرفرات الرول بلاي.'],
+[2,'شنو اختصار LSPD؟',['شرطة لوس سانتوس','حرس لوس سانتوس','لواء الإنقاذ','قسم النقل'],'Los Santos Police Department.'],
+[2,'مين الشركة المطورة لسلسلة GTA؟',['روكستار قيمز','يوبيسوفت','إلكترونيك آرتس','كابكوم'],'Rockstar Games هي المطور والناشر.'],
+[2,'مين الشخصيات الثلاث الرئيسية في قصة GTA V؟',['مايكل وفرانكلين وتريفور','كارل وتومي وكلود','نيكو ولويس وجوني','أنطونيو وفيك وليو'],'Michael وFranklin وTrevor، وتنتقل بينهم أثناء القصة.'],
+[2,'في أي سنة صدرت GTA V لأول مرة؟',['2013','2009','2016','2011'],'صدرت في سبتمبر 2013.'],
+[2,'شنو اسم أعلى جبل في خريطة GTA V؟',['جبل شيليد (Mount Chiliad)','جبل غوردو','جبل جوسيا','جبل زانكودو'],'Mount Chiliad هو أعلى قمة في الخريطة.'],
+[2,'حسب موقع MT Studios، سنة تأسيس MT؟',['2019','2016','2021','2023'],'الموقع الرسمي يذكر أن MT تأسست سنة 2019.'],
+[2,'شنو الحساب اللي يستخدمه السيرفر على X؟',['@MT_FiveM','@MT_Server','@MysteryGTA','@MTSaudiRP'],'هذا الحساب الذي ينشر منه السيرفر إعلاناته.'],
+[2,'الكويت ومكة المكرمة، شنو الفرق بين توقيتهما؟',['ما فيه فرق (UTC+3 للاثنين)','ساعة','ساعتين','ثلاث ساعات'],'كلاهما على UTC+3 طوال السنة.'],
+
+[3,'تعرف مكان ستريمر عن طريق بثه المباشر وتروح له داخل اللعبة. وش اسم المخالفة؟',['ستريم سنايبنق (Stream Sniping)','فير آر بي','كومبات لوقنق','أر دي إم'],'الاستفادة من بث اللاعب المباشر داخل القصة ممنوعة، ولذلك يستخدم المبدعون تأخير البث.'],
+[3,'شنو الـ CK (Character Kill)؟',['قتل الشخصية نهائياً بموجب قواعد السيرفر وتبدأ شخصية جديدة','نقل الشخصية لمدينة ثانية','تجميد الحساب أسبوع','تغيير اسم الشخصية'],'CK نهاية القصة لشخصية معينة، وغالباً بموافقة أو بقرار وفق قوانين السيرفر.'],
+[3,'شنو الـ RAR؟',['سطو مسلح عشوائي على لاعب بدون قصة أو سبب','نظام تقدّم الرتب','سباق سيارات','أمر إسعاف'],'Random Armed Robbery: تسرق لاعب بسلاح بدون أي سبب أو تمهيد في القصة.'],
+[3,'شنو الخلط (Mixing) في الرول بلاي؟',['تخلط كلام OOC مع IC','تلعب بشخصيتين','تبيع سيارتين','تشتري سلاحين'],'مثل تتكلم داخل القصة عن معلومة خارجها، أو تدخل مشاكل اللعب الحقيقي في الشخصية.'],
+[3,'شنو الـ Spawn Killing؟',['قتل اللاعب مباشرة بعد ظهوره مرة ثانية','سرقة المتاجر','هدم المباني','إيقاف الإسعاف'],'تمنع اللاعب من الرجوع للقصة، وهي مخالفة في أغلب السيرفرات.'],
+[3,'ماتت شخصيتك ثم انعشت ورجعت وقتلت من قتلك للانتقام. وش المخالفة؟',['كسر قاعدة NLR (قتل انتقامي)','FearRP','باور قيمنق','VDM'],'NLR تمنع الانتقام لأن شخصيتك تنسى ما حصل قبل موتها.'],
+[3,'وش فايدة تأخير البث (Stream Delay) للمبدع؟',['يقلل خطر ستريم سنايبنق','يزيد جودة الصورة','يرفع عدد المشاهدين','يخفف الـ Ping'],'التأخير يخلي من يتفرج على البث يشوف مكانك بعد ما تتغير الأحداث.'],
+[3,'من هو صديق فرانكلين المقرب في GTA V؟',['لامار ديفيس','ليستر كريست','ستيف هاينز','ديفين ويستون'],'Lamar Davis هو صديقه الأقرب منذ البداية.'],
+[3,'شنو اسم كلب فرانكلين؟',['تشوب (Chop)','ريكس','روكي','بادي'],'Chop كلب من نوع روتوايلر.'],
+[3,'مين مخطط السطو في قصة GTA V؟',['ليستر كريست','لامار ديفيس','ستيف هاينز','وايد'],'Lester Crest هو العقل المدبر لأغلب العمليات.'],
+[3,'أين يقع مقر Rockstar North؟',['إدنبرة في اسكتلندا','لوس أنجلوس','لندن','تورنتو'],'Rockstar North استوديو في إدنبرة، وهو المطور الرئيسي لسلسلة GTA.'],
+[3,'أي تاريخ أطلقت فيه GTA Online؟',['1 أكتوبر 2013','17 سبتمبر 2013','14 أبريل 2015','1 يناير 2014'],'صدرت بعد حوالي أسبوعين من اللعبة الأساسية.'],
+[3,'شنو الموقع العسكري في خريطة GTA V؟',['فورت زانكودو','فاينوود','فيسبوتشي','ساندي شورز'],'Fort Zancudo قاعدة عسكرية قرب لوس سانتوس.'],
+[3,'أي سنة صدرت GTA San Andreas؟',['2004','1999','2008','2011'],'صدرت أكتوبر 2004 على بلايستيشن 2.'],
+[3,'مكة المكرمة ودبي، شنو الفرق في التوقيت؟',['ساعة (دبي أسبق بساعة)','ما فيه فرق','ثلاث ساعات','نصف ساعة'],'مكة UTC+3 ودبي UTC+4.'],
+[3,'وين يسكن تريفور في قصة GTA V؟',['ساندي شورز','فاينوود','فيسبوتشي','روكفورد هيلز'],'Trevor يعيش في منطقة ساندي شورز في بلين كاونتي.'],
+
+[4,'ركضت وهجمت على مسلح يهددك بسلاحه وقتلته وكأنك ما تهتم لحياتك. وش المخالفة الأقرب؟',['كسر FearRP (عدم احترام قيمة الحياة)','VDM','Combat Logging','Spawn Killing'],'شخصيتك لازم تخاف لما يوجّه عليك سلاح، وإلا تنكسر واقعية القصة.'],
+[4,'شرطي طارد لاعب لأنه شاف مقطع له في X قبل ما يشوفه داخل القصة. وش المخالفة؟',['ميتا قيمنق','باور قيمنق','أر دي إم','VDM'],'المعلومة جاءت من خارج القصة فشخصية الشرطي ما تعرفها.'],
+[4,'عرفت من بث ستريمر إنه في البنك فروحت تسرقه. وش المخالفة؟',['ستريم سنايبنق','باور قيمنق','كومبات لوقنق','ڤي دي إم'],'استخدام البث المباشر لتحديد مكان لاعب داخل القصة.'],
+[4,'شنو الفرق بين CK وNLR؟',['CK نهاية الشخصية، وNLR فقدان ذاكرة الموقف مع استمرار الشخصية','هما نفس الشي','NLR أقوى من CK','CK للشرطة فقط'],'بعد NLR تكمل بنفس الشخصية لكن تنسى ما حصل، أما CK فتنتهي شخصيتك ويبدأ لاعب شخصية جديدة.'],
+[4,'شنو اسم السطو الأخير في أول تحديث Heists لـ GTA Online (2015)؟',['The Pacific Standard Job','The Big Score','The Fleeca Job','The Merryweather Heist'],'The Pacific Standard Job هو السطو الأكبر في الموسم الأول من Heists.'],
+[4,'شنو هدف السطو الأخير الكبير «Big Score» في قصة GTA V؟',['Union Depository','Fleeca Bank','Maze Bank Tower','Merryweather Warehouse'],'Union Depository هو مخزن الذهب الفيدرالي.'],
+[4,'كم عدد النهايات الرئيسية في قصة GTA V؟',['3 نهايات','نهاية واحدة','نهايتان','5 نهايات'],'تختار بين A وB وC، وكل واحدة تغيّر مصير الشخصيات الثلاث.'],
+[4,'لاعب كتب /me يضربك بالسلاح على رأسك وبعدها كتب أنك مغمى عليك 10 دقائق. وش المخالفة؟',['باور قيمنق','ستريم سنايبنق','NLR','ميتا قيمنق'],'قرر نتيجة الموقف بدلاً منك بدون ما يعطيك فرصة تتفاعل.'],
+[4,'ماتت شخصيتك وعرفت من قتلك من بث ستريمر فرحت تنتقم. أي مخالفتين اجتمعتا؟',['ميتا قيمنق وكسر NLR','RDM وVDM','FearRP وCombat Logging','باور قيمنق وتولينق'],'المعلومة من خارج القصة، والانتقام ممنوع بعد الموت.'],
+[4,'أي شخصية في FIB تقدم مهام لمايكل في GTA V؟',['ستيف هاينز','ليستر كريست','لامار ديفيس','وايد'],'Steve Haines من الشخصيات المعروفة في قصة اللعبة.'],
+[4,'شنو اسم الشركة العسكرية الخاصة في قصة GTA V؟',['Merryweather Security','Fleeca','Maze','Vinewood'],'Merryweather شركة أمن عسكرية خاصة في اللعبة.'],
+[4,'أي سنة صدرت GTA V على PlayStation 5 وXbox Series؟',['2022','2020','2018','2024'],'صدرت النسخة الموسعة في مارس 2022.']
 ];
-var RID=[
-['له وجه وما له عيون، وله عقارب وما يلدغ. وش هو؟',['ساعة','الساعة'],'الساعة'],
-['أحمل المريض بسرعة، لوني أبيض وأحمر، وصوتي يوقّف السيارات. وش أنا؟',['اسعاف','سيارة اسعاف','الاسعاف'],'سيارة الإسعاف'],
-['أضيء بالأزرق والأحمر، وأطارد المخالفين في الشوارع. وش أنا؟',['دورية','دوريه','سيارة الشرطة','سيارة شرطة','شرطة','الشرطة'],'دورية الشرطة'],
-['أنقل صوتك لمن بعيد، والشرطة والإسعاف ما يشتغلون بدوني. وش أنا؟',['لاسلكي','جهاز لاسلكي','راديو'],'اللاسلكي'],
-['وش الشيء اللي في وسط مكة؟',['الكاف','كاف','حرف الكاف'],'حرف الكاف'],
-['أعرف مكانك لأني شفتك في بث غيري. وش اسم هذي المخالفة؟',['ميتا','ميتا قيمنق','ميتاقيمنق','ميتا جيمنج','metagaming','meta gaming'],'ميتا قيمنق'],
-['أدهس الناس بسيارتي بدون سبب داخل القصة. وش اسم هذي المخالفة؟',['vdm','في دي ام','في دي إم'],'VDM'],
-['أقتل أي أحد أشوفه بدون سبب داخل القصة. وش اسم هذي المخالفة؟',['rdm','ار دي ام','آر دي إم'],'RDM'],
-['كل ما أخذت منه كبر. وش هو؟',['حفرة','حفره','الحفرة'],'الحفرة'],
-['تملكه، لكن الناس يستخدمونه أكثر منك. وش هو؟',['اسمك','اسم','الاسم'],'اسمك'],
-['له أسنان ولا يعض. وش هو؟',['مشط','المشط'],'المشط'],
-['أمشي بلا رجلين وأبكي بلا عينين. وش أنا؟',['سحاب','السحاب','غيم','الغيم','سحابة','غيمة'],'السحاب'],
-['كل ما زاد نقص. وش هو؟',['عمر','العمر'],'العمر'],
-['عندي مفاتيح كثيرة وما أفتح بابًا. وش أنا؟',['كيبورد','لوحة المفاتيح','لوحة مفاتيح','keyboard'],'لوحة المفاتيح'],
-['فيني مدن وما فيني بيوت، وفيني بحار وما فيني ماء. وش أنا؟',['خريطة','خريطه','الخريطة','الخريطه'],'الخريطة']
-];
+var LV={1:{n:'سهل',q:10,t:20,o:3,pen:0,lives:0,m:1,d:'20 ثانية · 3 خيارات'},2:{n:'متوسط',q:10,t:15,o:4,pen:0,lives:0,m:1.5,d:'15 ثانية · 4 خيارات'},
+  3:{n:'صعب',q:12,t:10,o:4,pen:50,lives:5,m:2,d:'10 ثواني · 5 أرواح · خصم 50'},4:{n:'أسطوري',q:15,t:7,o:4,pen:100,lives:3,m:3,d:'7 ثواني · 3 أرواح · خصم 100'}};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function norm(s){s=(s||'').toString().toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();return s}
-function nospace(s){return norm(s).replace(/[\s\-_.]/g,'').replace(/^ال/,'')}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v))}catch(e){return null}}
 function stop(){clearInterval(timer);timer=0}
-function back(){return h('button',{class:'btn sm',type:'button',onclick:hub},['رجوع'])}
+function back(){return h('button',{class:'btn sm',type:'button',onclick:hub,text:'رجوع'})}
+function bar(){var f=h('i');return[h('div',{class:'bar'},[f]),f]}
+function copyBtn(txt){
+  var msg=h('div',{class:'muted2'}),b=h('button',{class:'btn',type:'button',text:'انسخ نتيجتك للمشاركة'});
+  b.addEventListener('click',function(){function fb(){var ta=h('textarea',{readonly:true,rows:'3'});ta.value=txt;b.replaceWith(ta);ta.focus();ta.select()}
+    try{navigator.clipboard.writeText(txt).then(function(){msg.textContent='تم النسخ، الصقها في X أو أي مكان.'},fb)}catch(e){fb()}});
+  return[b,msg]}
 
 /* ===== القائمة ===== */
 function hub(){
-  stop();root.textContent='';
-  var best=store('mt_best');
+  stop();root.textContent='';var st=(D&&D.settings)||{},T=function(k){return M.T(st,k)};
+  var lv=store('mt_lv');if(lv&&LV[lv])level=Number(lv);
+  var lvls=h('div',{class:'lvls'},[1,2,3,4].map(function(i){var b=h('button',{class:'lv',type:'button','aria-pressed':String(level===i)},[h('b',{text:LV[i].n}),h('small',{text:LV[i].d})]);
+    b.addEventListener('click',function(){level=i;store('mt_lv',i);hub()});return b}));
+  var best=store('mt_best'+level),cands=chars();
   root.append(
-    h('div',{class:'hero',style:'padding-bottom:0'},[h('div',{class:'kicker'},[M.icon('game'),'ركن الألعاب']),h('h1',{style:'font-size:clamp(2rem,9vw,3.4rem)',text:'العب وتحدّى'}),h('p',{class:'tag',text:'أسئلة عن الرول بلاي والسيرفر، ولغز جديد كل يوم. النتائج تنحفظ في جوالك.'})]),
+    h('div',{class:'hero',style:'padding-bottom:0'},[h('div',{class:'kicker'},[M.icon('game'),T('game_kicker')]),h('h1',{style:'font-size:clamp(2rem,9vw,3.4rem)',text:T('game_title')}),h('p',{class:'tag',text:T('game_sub')})]),
     h('div',{class:'s'},[h('div',{class:'hub'},[
-      h('button',{class:'pn mode',type:'button',onclick:startQuiz},[h('span',{class:'ic'},[M.icon('bulb')]),h('div',{},[h('h3',{text:'تحدي الأسئلة'}),h('p',{text:'10 أسئلة، لكل سؤال 15 ثانية. كل ما كنت أسرع حصلت نقاط أكثر.'+(best?' أفضل نتيجتك: '+best+' نقطة.':'')})])]),
-      h('button',{class:'pn mode',type:'button',onclick:function(){riddle(false)}},[h('span',{class:'ic'},[M.icon('puzzle')]),h('div',{},[h('h3',{text:'لغز اليوم'}),h('p',{text:'لغز جديد كل يوم بتوقيت مكة، مع تلميح لو علقت.'+(store('mt_solved')?' ألغاز حليتها: '+store('mt_solved')+'.':'')})])])
-    ])]),
-    h('footer',{},[h('div',{text:'تبي تضيف أسئلة عن السيرفر نفسه؟ تنضاف من لوحة التحكم وتدخل في التحدي تلقائياً.'})]));
+      h('div',{class:'pn',style:'display:grid;gap:12px'},[h('div',{class:'sh',style:'margin:0'},[h('h2',{style:'font-size:1.05rem'},[M.icon('bulb'),h('span',{text:'تحدي أسئلة السيرفر'})])]),
+        h('p',{class:'muted2',text:'كل ما رفعت المستوى صارت الأسئلة أصعب فعلاً، والوقت أقل، وتخسر نقاط وأرواح لو غلطت.'}),lvls,
+        h('button',{class:'btn primary',type:'button',onclick:startQuiz},[M.icon('play'),'ابدأ مستوى «'+LV[level].n+'»']),
+        best?h('div',{class:'muted2',text:'أفضل نتيجة لك في هذا المستوى: '+best+' نقطة.'}):null]),
+      h('div',{class:'pn',style:'display:grid;gap:12px'},[h('div',{class:'sh',style:'margin:0'},[h('h2',{style:'font-size:1.05rem'},[M.icon('face'),h('span',{text:'مين هذي الشخصية؟'})])]),
+        h('p',{class:'muted2',text:'نعرض لك نص وجه أحد مبدعي السيرفر وتخمّن مين هو.'}),
+        cands.length>=4?h('button',{class:'btn primary',type:'button',onclick:startChar},[M.icon('play'),'ابدأ التخمين']):h('div',{class:'empty',text:'تحتاج 4 صور على الأقل. تنضاف من لوحة التحكم.'}),
+        store('mt_cbest')?h('div',{class:'muted2',text:'أفضل نتيجة لك: '+store('mt_cbest')+' نقطة.'}):null])])]),
+    h('footer',{},[h('div',{class:'fcopy'},[h('b',{text:T('footer_copy')}),h('span',{text:T('footer_tag')})])]));
 }
 
 /* ===== تحدي الأسئلة ===== */
-var G=null,TOTAL=10,SECS=15;
+var G=null;
 function pool(){
-  var all=BANK.map(function(b){return{q:b[0],c:b[1][0],o:b[1],e:b[2]}});
-  custom.forEach(function(c){if(c&&c.q&&c.o&&c.o.length>=2&&c.o[c.a|0])all.push({q:c.q,c:c.o[c.a|0],o:c.o.filter(Boolean),e:c.e||''})});
+  var all=BANK.map(function(b){return{d:b[0],q:b[1],c:b[2][0],o:b[2],e:b[3]}});
+  ((D&&D.settings&&D.settings.quiz)||[]).forEach(function(c){if(c&&c.q&&c.o&&c.o.length>=2&&c.o[c.a|0])all.push({d:Number(c.d)||2,q:c.q,c:c.o[c.a|0],o:c.o.filter(Boolean),e:c.e||''})});
   return all}
 function startQuiz(){
-  G={qs:shuffle(pool()).slice(0,TOTAL),i:0,score:0,ok:0,streak:0,left:SECS,done:false};
+  var cfg=LV[level],all=pool(),own=shuffle(all.filter(function(x){return x.d===level})),extra=shuffle(all.filter(function(x){return x.d===level-1}).concat(all.filter(function(x){return x.d===level+1})));
+  var qs=own.concat(extra).slice(0,cfg.q);
+  G={cfg:cfg,qs:qs,i:0,score:0,ok:0,streak:0,lives:cfg.lives};
   question();
 }
+function lifeRow(){var w=h('span',{class:'lives','aria-label':'الأرواح'});for(var i=0;i<G.cfg.lives;i++)w.append(M.icon('heart',i>=G.lives?'gone':''));return w}
 function question(){
   stop();root.textContent='';
-  var q=G.qs[G.i],opts=shuffle(q.o),answered=false;G.left=SECS;
-  var fill=h('i'),bar=h('div',{class:'bar'},[fill]),expl=h('div',{class:'expl',hidden:true}),next=h('button',{class:'btn primary',type:'button',hidden:true,text:G.i+1<G.qs.length?'السؤال التالي':'شوف النتيجة'});
-  var list=h('div',{class:'opts'}),btns=[];
+  var cfg=G.cfg,q=G.qs[G.i],answered=false,left=cfg.t;
+  var wrong=shuffle(q.o.filter(function(x){return x!==q.c})).slice(0,cfg.o-1),opts=shuffle([q.c].concat(wrong));
+  var bb=bar(),expl=h('div',{class:'expl',hidden:true}),next=h('button',{class:'btn primary',type:'button',hidden:true}),list=h('div',{class:'opts'}),btns=[];
+  var scoreEl=h('span',{class:'pill',text:G.score+' نقطة'});
   function finish(chosen){
     if(answered)return;answered=true;stop();
     var good=chosen===q.c;
-    btns.forEach(function(b){b.disabled=true;var t=b.getAttribute('data-t');
-      if(t===q.c){b.classList.add('ok');b.append(M.icon('check'))}else if(t===chosen)b.classList.add('no')});
-    if(good){G.ok++;G.streak++;G.score+=100+Math.round(G.left)*6}else G.streak=0;
-    expl.textContent=(chosen===null?'انتهى الوقت. ':good?'صح! ':'الجواب الصحيح: '+q.c+'. ')+(q.e||'');expl.hidden=false;next.hidden=false;next.focus();
+    btns.forEach(function(b){b.disabled=true;var t=b.getAttribute('data-t');if(t===q.c){b.classList.add('ok');b.append(M.icon('check'))}else if(t===chosen)b.classList.add('no')});
+    if(good){G.ok++;G.streak++;G.score+=Math.round((100+(left/cfg.t)*100)*cfg.m)}
+    else{G.streak=0;G.score=Math.max(0,G.score-cfg.pen);if(cfg.lives)G.lives--}
+    expl.textContent=(chosen===null?'انتهى الوقت. ':good?'صح! ':'الجواب الصحيح: '+q.c+'. ')+(q.e||'');expl.hidden=false;
+    var over=cfg.lives&&G.lives<=0,last=G.i+1>=G.qs.length;
+    next.textContent=over?'انتهت أرواحك، شوف النتيجة':last?'شوف النتيجة':'السؤال التالي';next.hidden=false;next.focus();
+    next.onclick=function(){G.i++;if(over||last)result(over);else question()};
     scoreEl.textContent=G.score+' نقطة';
   }
   opts.forEach(function(t){var b=h('button',{class:'opt',type:'button','data-t':t,text:t});b.addEventListener('click',function(){finish(t)});btns.push(b);list.append(b)});
-  next.addEventListener('click',function(){G.i++;if(G.i<G.qs.length)question();else result()});
-  var scoreEl=h('span',{class:'pill',text:G.score+' نقطة'});
   root.append(h('div',{class:'s'},[h('div',{class:'game'},[
-    h('div',{class:'gtop'},[h('span',{class:'pill',text:'سؤال '+(G.i+1)+' من '+G.qs.length}),scoreEl,G.streak>1?h('span',{class:'pill'},[M.icon('flame'),G.streak+' متتالية']):null]),
-    bar,h('div',{class:'q',text:q.q}),list,expl,next,
-    h('div',{},[back()])])]));
+    h('div',{class:'gtop'},[h('span',{class:'pill',text:LV[level].n+' · '+(G.i+1)+'/'+G.qs.length}),scoreEl,cfg.lives?lifeRow():null,G.streak>1?h('span',{class:'pill'},[M.icon('flame'),G.streak]):null]),
+    bb[0],h('div',{class:'q',text:q.q}),list,expl,next,h('div',{},[back()])])]));
   var t0=Date.now();
-  timer=setInterval(function(){
-    G.left=Math.max(0,SECS-(Date.now()-t0)/1000);fill.style.transform='scaleX('+(G.left/SECS)+')';
-    if(G.left<=0)finish(null)},100);
+  timer=setInterval(function(){left=Math.max(0,cfg.t-(Date.now()-t0)/1000);bb[1].style.transform='scaleX('+(left/cfg.t)+')';if(left<=0)finish(null)},100);
 }
-function rank(ok){return ok>=10?'عمدة المدينة':ok>=8?'زعيم الحي':ok>=6?'تاجر الشارع':ok>=4?'سائق تكسي':'مواطن جديد'}
-function result(){
+function rank(r){return r>=.95?'عمدة المدينة':r>=.8?'زعيم الحي':r>=.6?'تاجر الشارع':r>=.4?'سائق تكسي':'مواطن جديد'}
+function result(over){
   stop();root.textContent='';
-  var prev=Number(store('mt_best'))||0,newBest=G.score>prev;if(newBest)store('mt_best',G.score);
-  var txt='جبت '+G.ok+' من '+G.qs.length+' ('+G.score+' نقطة) ولقبي «'+rank(G.ok)+'» في تحدي MT TIMES. تقدر تتحداني: '+location.href.split('#')[0];
-  var msg=h('div',{class:'muted2'});
-  var copy=h('button',{class:'btn',type:'button',text:'انسخ نتيجتك للمشاركة'});
-  copy.addEventListener('click',function(){
-    function fallback(){var ta=h('textarea',{readonly:true,rows:'3'});ta.value=txt;copy.replaceWith(ta);ta.focus();ta.select()}
-    try{navigator.clipboard.writeText(txt).then(function(){msg.textContent='تم النسخ، الصقها في X أو أي مكان.'},fallback)}catch(e){fallback()}});
-  root.append(h('div',{class:'s'},[h('div',{class:'pn final'},[
-    M.icon('trophy','big'),h('div',{class:'rk',text:rank(G.ok)}),h('div',{class:'sc',text:String(G.score)}),
-    h('div',{class:'muted',text:G.ok+' إجابة صحيحة من '+G.qs.length+(newBest&&G.score>0?' · رقم قياسي جديد':prev?' · أفضل نتيجة: '+prev:'')}),
-    h('div',{class:'acts',style:'justify-content:center'},[h('button',{class:'btn primary',type:'button',onclick:startQuiz,text:'العب مرة ثانية'}),back()]),
-    copy,msg])]));
+  var total=G.qs.length,rk=rank(G.ok/total),key='mt_best'+level,prev=Number(store(key))||0,nb=G.score>prev;if(nb)store(key,G.score);
+  var txt='جبت '+G.ok+' من '+total+' ('+G.score+' نقطة) في مستوى «'+LV[level].n+'» ولقبي «'+rk+'» في تحدي MT TIMES. تقدر تتحداني: '+location.href.split('#')[0];
+  var cp=copyBtn(txt);
+  root.append(h('div',{class:'s'},[h('div',{class:'pn final'},[M.icon('trophy','big'),h('div',{class:'rk',text:rk}),h('div',{class:'sc',text:String(G.score)}),
+    h('div',{class:'muted',text:G.ok+' صح من '+total+(over?' · انتهت الأرواح':'')+(nb&&G.score>0?' · رقم قياسي جديد':prev?' · أفضل نتيجة: '+prev:'')}),
+    h('div',{class:'acts',style:'justify-content:center'},[h('button',{class:'btn primary',type:'button',onclick:startQuiz,text:'العب مرة ثانية'}),back()]),cp[0],cp[1]])]));
 }
 
-/* ===== لغز اليوم ===== */
-function dayIndex(){return Math.floor((Date.now()+3*3600e3)/864e5)}
-var ridIdx=-1;
-function riddle(other){
+/* ===== مين هذي الشخصية؟ ===== */
+function chars(){
+  var out=[],seen={};
+  var add=function(n,img){n=(n||'').trim();var u=M.safeUrl(img);if(!n||!u||seen[n.toLowerCase()])return;seen[n.toLowerCase()]=1;out.push({name:n,img:u})};
+  ((D&&D.settings&&D.settings.chars)||[]).forEach(function(c){add(c.name,c.img)});
+  if(D)D.creators.forEach(function(c){if(!c.hide)add(c.name,c.photo)});
+  return out}
+var CG=null;
+function startChar(){var all=chars();if(all.length<4)return;CG={list:shuffle(all).slice(0,Math.min(8,all.length)),all:all,i:0,score:0,ok:0};charQ()}
+function charQ(){
   stop();root.textContent='';
-  if(ridIdx<0||other){var d=dayIndex()%RID.length;
-    if(other){var n;do{n=Math.floor(Math.random()*RID.length)}while(n===ridIdx&&RID.length>1);ridIdx=n}else ridIdx=d}
-  var r=RID[ridIdx],isDaily=ridIdx===dayIndex()%RID.length;
-  var inp=h('input',{type:'text',id:'ans',placeholder:'اكتب جوابك',autocomplete:'off',dir:'auto','aria-label':'جوابك'});
-  var out=h('div',{class:'hint',role:'status'}),hints=0;
-  function check(){
-    var v=nospace(inp.value);if(!v)return;
-    var ok=r[1].some(function(a){return nospace(a)===v});
-    if(ok){out.className='ok-msg';out.textContent='صح! الجواب: '+r[2];var s=(Number(store('mt_solved'))||0)+1;store('mt_solved',s);inp.disabled=true;go.disabled=true}
-    else{out.className='hint';out.textContent='مو هو، جرّب مرة ثانية أو اضغط تلميح.'}}
-  var go=h('button',{class:'btn primary',type:'button',text:'تحقق',onclick:check});
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();check()}});
-  var hint=h('button',{class:'btn',type:'button',text:'تلميح',onclick:function(){
-    hints++;var a=r[2].replace(/^ال/,'');out.className='hint';
-    out.textContent=hints===1?'الجواب فيه '+r[2].replace(/\s/g,'').length+' حروف.':'يبدأ بحرف «'+r[2].replace(/^ال/,'').charAt(0)+'».'}});
-  var reveal=h('button',{class:'btn',type:'button',text:'اكشف الجواب',onclick:function(){out.className='hint';out.textContent='الجواب: '+r[2];inp.disabled=true;go.disabled=true}});
-  root.append(h('div',{class:'s'},[h('div',{class:'game'},[
-    h('div',{class:'gtop'},[h('span',{class:'pill'},[M.icon('puzzle'),isDaily?'لغز اليوم':'لغز عشوائي'])]),
-    h('div',{class:'pn'},[h('div',{class:'riddle',text:r[0]})]),
-    h('div',{class:'ans'},[inp,go]),out,
-    h('div',{class:'acts'},[hint,reveal,h('button',{class:'btn',type:'button',text:'لغز آخر',onclick:function(){riddle(true)}})]),
-    h('div',{},[back()])])]));
+  var c=CG.list[CG.i],answered=false,left=15,side=Math.random()<.5?'l':'r';
+  var wrong=shuffle(CG.all.filter(function(x){return x.name!==c.name})).slice(0,3),opts=shuffle([c].concat(wrong));
+  var img=h('img',{src:c.img,alt:'',referrerpolicy:'no-referrer',decoding:'async'}),frame=h('div',{class:'half '+side},[img]);
+  var bb=bar(),next=h('button',{class:'btn primary',type:'button',hidden:true}),list=h('div',{class:'opts'}),btns=[],scoreEl=h('span',{class:'pill',text:CG.score+' نقطة'}),msg=h('div',{class:'expl',hidden:true});
+  img.addEventListener('error',function(){CG.list.splice(CG.i,1);if(CG.i>=CG.list.length)charResult();else charQ()});
+  function fin(chosen){
+    if(answered)return;answered=true;stop();var good=chosen===c.name;frame.classList.add('full');
+    btns.forEach(function(b){b.disabled=true;var t=b.getAttribute('data-t');if(t===c.name){b.classList.add('ok');b.append(M.icon('check'))}else if(t===chosen)b.classList.add('no')});
+    if(good){CG.ok++;CG.score+=Math.round(100+(left/15)*100)}
+    msg.textContent=chosen===null?'انتهى الوقت. هذا '+c.name+'.':good?'صح! هذا '+c.name+'.':'مو هو. هذا '+c.name+'.';msg.hidden=false;scoreEl.textContent=CG.score+' نقطة';
+    var last=CG.i+1>=CG.list.length;next.textContent=last?'شوف النتيجة':'التالي';next.hidden=false;next.focus();next.onclick=function(){CG.i++;if(last)charResult();else charQ()};
+  }
+  opts.forEach(function(o){var b=h('button',{class:'opt',type:'button','data-t':o.name,text:o.name});b.addEventListener('click',function(){fin(o.name)});btns.push(b);list.append(b)});
+  root.append(h('div',{class:'s'},[h('div',{class:'game'},[h('div',{class:'gtop'},[h('span',{class:'pill',text:(CG.i+1)+'/'+CG.list.length}),scoreEl]),bb[0],h('div',{class:'q',style:'text-align:center',text:'مين هذي الشخصية؟'}),frame,list,msg,next,h('div',{},[back()])])]));
+  var t0=Date.now();timer=setInterval(function(){left=Math.max(0,15-(Date.now()-t0)/1000);bb[1].style.transform='scaleX('+(left/15)+')';if(left<=0)fin(null)},100);
+}
+function charResult(){
+  stop();root.textContent='';var total=CG.list.length,rk=rank(total?CG.ok/total:0),prev=Number(store('mt_cbest'))||0,nb=CG.score>prev;if(nb)store('mt_cbest',CG.score);
+  var cp=copyBtn('عرفت '+CG.ok+' من '+total+' شخصيات ('+CG.score+' نقطة) في لعبة «مين هذي الشخصية؟» على MT TIMES. '+location.href.split('#')[0]);
+  root.append(h('div',{class:'s'},[h('div',{class:'pn final'},[M.icon('trophy','big'),h('div',{class:'rk',text:rk}),h('div',{class:'sc',text:String(CG.score)}),
+    h('div',{class:'muted',text:CG.ok+' صح من '+total+(nb&&CG.score>0?' · رقم قياسي جديد':prev?' · أفضل نتيجة: '+prev:'')}),
+    h('div',{class:'acts',style:'justify-content:center'},[h('button',{class:'btn primary',type:'button',onclick:startChar,text:'العب مرة ثانية'}),back()]),cp[0],cp[1]])]));
 }
 
-/* تحميل الأسئلة الخاصة بالسيرفر من لوحة التحكم (اختياري) */
 hub();
-if(M.sb)M.loadAll().then(function(D){custom=(D.settings&&D.settings.quiz)||[]}).catch(function(){});
+M.loadAll().then(function(d){D=d;M.applyBrand(d.settings);if(!G&&!CG&&!timer)hub()}).catch(function(){});
 })();
 </script>
 </body>
