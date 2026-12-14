@@ -9,16 +9,16 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="app"><main id="pub"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js?v=7"></script>
-<script src="quiz.js?v=7"></script>
-<script src="art.js?v=7"></script>
+<script src="lib.js?v=8"></script>
+<script src="quiz.js?v=8"></script>
+<script src="art.js?v=8"></script>
 <script>
 (function(){
 'use strict';
@@ -71,7 +71,7 @@ function play(lv){
     clearInterval(timer);box.textContent='';
     var cur=qs[i],locked=false,end=Date.now()+cfg.t*1000;
     var pg=h('div',{class:'pg','aria-hidden':'true'},qs.map(function(_,k){var d=log[k];return h('i',{class:d?(d.ok?'d':'x'):(k===i?'cur':'')})}));
-    var chipS=h('span',{class:'chip'},[M.icon('game'),h('b',{text:String(score)})]);
+    var chipS=h('span',{class:'chip'},[M.icon('bolt'),h('b',{text:String(score)})]);
     var chipK=h('span',{class:'chip hot',hidden:streak<2},[M.icon('flame'),h('b',{text:'x'+streak})]);
     var tm=h('div',{class:'tm',role:'timer','aria-label':'الوقت المتبقي'},[h('i')]),bar=tm.firstChild;
     var opts=h('div',{class:'opts'});
