@@ -1,6 +1,6 @@
 /* رسومات أسئلة اللعبة (SVG مرسومة يدوياً، بدون أي صور خارجية) */
 (function(){
-var BONE='#ffb067',SAND='#e0873a',SAND2='#b8651c',GOLD='#ff9a3d',GOLD2='#c8660f',GREEN='#ff7a00',BLUE='#b8540a',ORG='#ff6b1a',CY='#ffb067',DK='#0b0705',D2='#22150b',D3='#3a2412';
+var BONE='#ffb067',SAND='#e0873a',SAND2='#b8651c',GOLD='#ffa64d',GOLD2='#c8660f',GREEN='#ff8a1f',BLUE='#b8540a',ORG='#ff6b1a',CY='#ffb067',DK='#0b0705',D2='#22150b',D3='#3a2412';
 function svg(label,inner){return '<svg viewBox="0 0 320 200" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
 function crescent(cx,cy,r,col){return '<g><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'"/><circle cx="'+(cx+r*.45)+'" cy="'+(cy-r*.18)+'" r="'+(r*.86)+'" fill="#1d120a"/></g>'}
 function stars(arr){return arr.map(function(s){return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]||1.6)+'" fill="'+BONE+'" opacity=".8"/>'}).join('')}
