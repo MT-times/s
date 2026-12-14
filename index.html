@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0c11">
+<meta name="theme-color" content="#0b0705">
 <title>MT TIMES</title>
 <meta name="description" content="MT TIMES: أهم أخبار سيرفر MT، من يبث الآن على كيك، لقطات ومقاطع، ولعبة أسئلة دينية، مع ساعة بتوقيت مكة المكرمة.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app"><main id="pub"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js?v=5"></script>
+<script src="lib.js?v=6"></script>
 <script>
 (function(){
 'use strict';
-var M=window.MT,h=M.h,$=M.$,D=null,sig='';
+var M=window.MT,h=M.h,$=M.$,D=null,sig='',counted=false;
 M.chrome('home');M.lightbox();
 function band(cls,kids,id){return h('section',{class:'band '+(cls||''),id:id||null},[h('div',{class:'in'},kids)])}
 function head(title,count,more){return h('div',{class:'sh'},[h('h2',{text:title}),count!=null?h('span',{class:'cnt',text:String(count)}):null,more||null])}
@@ -98,10 +98,12 @@ function render(){
   if(on('game'))p.append(h('section',{class:'gban'},[h('div',{class:'art','aria-hidden':'true',html:null}),h('div',{class:'in'},[
     h('h2',{text:T('gban_t')}),h('p',{text:T('gban_p')}),
     h('a',{class:'btn',href:'game.html'},[M.icon('crescent'),T('gban_btn')])])]));
-  var art=$('.gban .art');if(art)art.innerHTML='<svg viewBox="0 0 200 200" fill="#0a0c11"><path d="M150 112a62 62 0 1 1-62-84 50 50 0 0 0 62 84z"/><path d="M158 40l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/></svg>';
+  var art=$('.gban .art');if(art)art.innerHTML='<svg viewBox="0 0 200 200" fill="#0b0705"><path d="M150 112a62 62 0 1 1-62-84 50 50 0 0 0 62 84z"/><path d="M158 40l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/></svg>';
 
   p.append(M.footer(st,D.links));
   M.tick();window.scrollTo(0,y);
+  if(!counted){counted=true;Array.prototype.forEach.call(document.querySelectorAll('.dl .n b'),function(e){var v=Number(e.textContent)||0,t0=Date.now();if(!v)return;
+    (function f(){var k=Math.min(1,(Date.now()-t0)/900);e.textContent=String(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})()})}
 }
 function load(first){
   M.loadAll().then(function(d){var s=JSON.stringify(d);if(s!==sig||first){sig=s;D=d;render()}}).catch(function(){if(!D){D=M.demo();D.demo=false;D.settings.tag='تعذر تحميل البيانات الآن. حدّث الصفحة بعد قليل.';render()}});

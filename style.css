@@ -1,9 +1,9 @@
 /* Layout: broadcast tabloid front page. Full-bleed bands: ink hero (city + wordmark bug), orange breaking ticker, ink live rail, light newsprint band, ink gallery, outline credits roll, cyan game banner. Only the segmented nav is sticky. Orange = brand and headlines, cyan = live and interactive. */
 :root{
-  --ink:#0a0c11; --ink2:#10141c; --ink3:#171d29; --rule:#272e3e;
-  --fg:#f1f3f7; --mut:#98a2b6;
-  --o:#ff6b1a; --o2:#ff9a5c; --sig:#38d6e4; --sig2:#8aeaf2;
-  --bone:#e8eaee; --pi:#0d1118; --pm:#4a5366;
+  --ink:#0b0705; --ink2:#140c07; --ink3:#1d120a; --rule:#3a2411;
+  --fg:#fff0e2; --mut:#c4a68b;
+  --o:#f2640d; --o2:#ff9440; --sig:#ffb52e; --sig2:#ffd06b;
+  --bone:#f2e5d4; --pi:#1a0e06; --pm:#5a4330;
   --disp:'Lalezar','Changa',system-ui,sans-serif;
   --wm:'Anton','Lalezar',Impact,sans-serif;
   --body:'IBM Plex Sans Arabic','Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -57,14 +57,15 @@ img{max-width:100%}
 
 /* ---------- الغلاف ---------- */
 .hero{position:relative;overflow:hidden;background:var(--ink)}
-.hero::before{content:"";position:absolute;inset:0;background:url(bg.jpg) 52% 38%/cover no-repeat;opacity:.7}
+.hero::before{content:"";position:absolute;inset:-4%;background:url(bg.jpg) 52% 38%/cover no-repeat;opacity:.85;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translateX(-1.5%)}}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(0deg,var(--ink) 4%,transparent)}
 .hero .in{position:relative;z-index:1;padding-block:34px 28px;display:grid;gap:16px}
 .kicker{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:.95rem;color:var(--sig)}
 .kicker .ico{width:1.1em;height:1.1em}
 .wm{margin:0;display:flex;align-items:center;gap:.14em;direction:ltr;font-family:var(--wm);font-weight:400;font-size:clamp(4.4rem,25vw,10.5rem);line-height:.92;text-transform:uppercase;letter-spacing:.005em;width:max-content;max-width:100%}
 .wm b{font-weight:400;background:var(--o);color:var(--ink);padding:.03em .11em 0;box-shadow:.045em .045em 0 var(--sig)}
-.hero .tag{font-size:1.1rem;color:#dfe5f0;max-width:32em}
+.hero .tag{font-size:1.1rem;color:#f0dcc6;max-width:32em}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
 
 /* شريط الوقت */
@@ -102,7 +103,7 @@ img{max-width:100%}
 .sh{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .sh h2{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1}
 .sh .cnt{font-family:var(--wm);font-size:1.1rem;padding:2px 10px 0;background:var(--sig);color:var(--ink);line-height:1.5;min-width:2em;text-align:center}
-.sh::after{content:"";flex:1;height:3px;background:var(--rule);order:2}
+.sh::after{content:"";flex:1;height:8px;background:repeating-linear-gradient(135deg,var(--o) 0 5px,transparent 5px 10px);opacity:.55;order:2}
 .sh .more{order:3;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--o2);white-space:nowrap;font-size:.95rem}
 .sh .more .ico{width:1em;height:1em}
 .sh .more:hover{color:var(--fg)}
@@ -144,11 +145,11 @@ img{max-width:100%}
 
 /* الأخبار: ورق الصحيفة */
 .paper{background:var(--bone);color:var(--pi)}
-.paper .sh::after{background:var(--pi);height:4px}
+.paper .sh::after{background:repeating-linear-gradient(135deg,var(--pi) 0 5px,transparent 5px 10px);opacity:.8}
 .paper .sh .cnt{background:var(--pi);color:var(--bone)}
 .lead{display:grid;gap:12px;padding-bottom:20px}
 .lead h3{font-size:clamp(2rem,8.6vw,3.4rem);line-height:1.12}
-.lead p,.item p{color:#2a3142;font-size:1.05rem;white-space:pre-line;overflow-wrap:anywhere}
+.lead p,.item p{color:#40291a;font-size:1.05rem;white-space:pre-line;overflow-wrap:anywhere}
 .dt{display:inline-flex;width:max-content;max-width:100%;gap:8px;align-items:center;padding:1px 10px;background:var(--pi);color:var(--bone);font-size:.82rem;font-weight:700}
 .dt.o{background:var(--o);color:var(--pi)}
 .item{display:grid;gap:8px;padding-block:16px;border-top:3px solid var(--pi)}
@@ -182,7 +183,7 @@ img{max-width:100%}
 .gban{background:var(--sig);color:var(--ink);position:relative;overflow:hidden}
 .gban .in{display:grid;gap:14px;padding-block:34px;position:relative;z-index:1}
 .gban h2{font-size:clamp(2.2rem,10vw,3.8rem);line-height:1.05}
-.gban p{font-size:1.1rem;max-width:30em;color:#06323a;font-weight:500}
+.gban p{font-size:1.1rem;max-width:30em;color:#3a2208;font-weight:500}
 .gban .btn{background:var(--ink);border-color:var(--ink);color:var(--sig);width:max-content}
 .gban .btn:hover{background:#fff;color:var(--ink);border-color:#fff}
 .gban .art{position:absolute;inset-inline-end:-30px;top:-10px;width:min(52vw,300px);opacity:.22;z-index:0}
@@ -200,7 +201,7 @@ footer.ft{background:var(--ink);border-top:2px solid var(--rule);padding-block:3
 .pgh::before{content:"";position:absolute;inset:0;background:url(bg.jpg) 52% 30%/cover;opacity:.35}
 .pgh .in{position:relative;display:grid;gap:8px}
 .pgh h1{font-size:clamp(2.6rem,12vw,4.6rem);line-height:1}
-.pgh p{color:#d4dbe8;max-width:34em}
+.pgh p{color:#ecd6bf;max-width:34em}
 .toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 45px);z-index:40;background:var(--ink);border-bottom:2px solid var(--rule)}
 .toolbar .in{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
 .search{flex:1 1 200px;display:flex;align-items:center;gap:10px;padding:0 12px;border:2px solid var(--fg);min-width:0}
@@ -226,11 +227,11 @@ html.vwopen{overflow:hidden}
 .lvl small{display:block;color:var(--mut);font-size:.85rem;line-height:1.5}
 .lvl .bs{font-family:var(--wm);font-size:1.4rem;color:var(--sig);text-align:end;line-height:1}
 .lvl .bs small{display:block;font-family:var(--body);font-size:.7rem;color:var(--mut)}
-.lvl[aria-pressed="true"]{border-color:var(--o);background:#1f1812}
+.lvl[aria-pressed="true"]{border-color:var(--o);background:#2a170a}
 .lvl[aria-pressed="true"] .no{color:var(--sig)}
 .pg{display:flex;gap:4px}
 .pg i{flex:1;height:6px;background:var(--rule)}
-.pg i.d{background:var(--o)}.pg i.x{background:#4a2a1c}.pg i.cur{background:var(--fg)}
+.pg i.d{background:var(--o)}.pg i.x{background:#5c2f12}.pg i.cur{background:var(--fg)}
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
 .gtop .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 12px;background:var(--ink3);border:2px solid var(--rule);font-size:.9rem}
 .gtop .chip .ico{width:1em;height:1em;color:var(--o)}
@@ -273,7 +274,7 @@ html.vwopen{overflow:hidden}
 .rv summary::-webkit-details-marker{display:none}
 .rv summary .ico{flex:none;width:1.2em;height:1.2em}
 .rv .y{color:var(--sig)}.rv .n{color:var(--o)}
-.rv .bd{padding:0 14px 12px;display:grid;gap:6px;color:#d4dbe8}
+.rv .bd{padding:0 14px 12px;display:grid;gap:6px;color:#ecd6bf}
 .rv .bd b{color:var(--sig)}
 .resbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
@@ -353,3 +354,14 @@ details.cr .body{display:grid;gap:12px;padding:12px}
   .lvl .bs{text-align:center}
   .toolbar{top:calc(env(safe-area-inset-top,0px) + 45px)}
 }
+
+/* تفاصيل إضافية */
+.cc.on{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px rgba(255,181,46,.28),0 0 26px rgba(255,181,46,.28)}}
+.hero::after{background:linear-gradient(0deg,var(--ink) 4%,rgba(11,7,5,.35) 60%,transparent)}
+.hero .in::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 5px);pointer-events:none}
+.btn.primary{box-shadow:4px 4px 0 var(--sig)}
+.btn.primary:active{box-shadow:1px 1px 0 var(--sig)}
+.btn.primary:hover{box-shadow:6px 6px 0 var(--sig)}
+.dl .n b{text-shadow:3px 3px 0 rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){.hero::before,.cc.on{animation:none}}
