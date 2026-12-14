@@ -3,81 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060403">
+<meta name="theme-color" content="#0a0c11">
 <title>MT TIMES</title>
-<meta name="description" content="MT TIMES: أهم أخبار سيرفر MT، من يبث الآن على كيك، صور ومقاطع، وألعاب بمستويات صعوبة، مع ساعة بتوقيت مكة المكرمة.">
+<meta name="description" content="MT TIMES: أهم أخبار سيرفر MT، من يبث الآن على كيك، لقطات ومقاطع، ولعبة أسئلة دينية، مع ساعة بتوقيت مكة المكرمة.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-<div id="app"><main class="wrap" id="pub"></main></div>
+<div id="app"><main id="pub"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js"></script>
+<script src="lib.js?v=5"></script>
 <script>
 (function(){
 'use strict';
 var M=window.MT,h=M.h,$=M.$,D=null,sig='';
 M.chrome('home');M.lightbox();
-function sh(icon,title,more){return h('div',{class:'sh'},[h('h2',{},[M.icon(icon),h('span',{text:title})]),more||null])}
-function sec(id,icon,title,body,more){return h('section',{class:'s',id:id},[sh(icon,title,more),body])}
+function band(cls,kids,id){return h('section',{class:'band '+(cls||''),id:id||null},[h('div',{class:'in'},kids)])}
+function head(title,count,more){return h('div',{class:'sh'},[h('h2',{text:title}),count!=null?h('span',{class:'cnt',text:String(count)}):null,more||null])}
 function mediaBlock(u){var e=M.media(u);return e?h('div',{class:'media'},[e]):null}
 function render(){
   var p=$('#pub'),y=window.scrollY,st=D.settings||{},S=M.stats(D),T=function(k){return M.T(st,k)},on=function(k){return M.shown(st,k)};
   M.applyBrand(st);p.textContent='';
   var news=M.importantNews(D);
-  if(D.demo)p.append(h('div',{class:'alert'},[h('b',{text:'تنبيه'}),h('span',{text:'وضع تجريبي: قاعدة البيانات غير مربوطة.'})]));
 
+  if(D.demo)p.append(h('div',{class:'alert'},[h('div',{class:'in'},[h('b',{text:'تنبيه'}),h('span',{text:'وضع تجريبي: قاعدة البيانات غير مربوطة.'})])]));
+  if(st.alert)p.append(h('div',{class:'alert',role:'status'},[h('div',{class:'in'},[h('b',{text:'عاجل'}),h('span',{text:st.alert})])]));
+
+  /* الغلاف */
+  p.append(h('section',{class:'hero'},[h('div',{class:'in'},[
+    h('div',{class:'kicker'},[M.icon('live'),T('kicker')]),
+    M.wordmark(st.name),
+    st.tag?h('p',{class:'tag',text:st.tag}):null,
+    h('div',{class:'cta'},[
+      h('a',{class:'btn primary',href:'creators.html'},[M.icon('users'),T('btn_creators')]),
+      h('a',{class:'btn sig',href:'game.html'},[M.icon('game'),T('btn_game')]),
+      h('a',{class:'btn light',href:M.X_URL,target:'_blank',rel:'noopener'},[M.icon('x'),T('btn_x')+' '+M.X_HANDLE])])])]));
+
+  /* الوقت والأرقام */
+  if(on('stats'))p.append(h('section',{class:'dl'},[h('div',{class:'in'},[
+    h('div',{class:'c clk'},[h('div',{class:'lbl'},[M.icon('clock'),T('clock_label')]),
+      h('div',{class:'t'},[h('span',{id:'clk',text:'--:--:--'}),h('small',{id:'ampm'})]),
+      h('div',{class:'dd'},[h('span',{id:'gdate'}),h('span',{id:'hdate'})])]),
+    h('div',{class:'c n live'},[h('b',{text:String(S.live.length)}),h('span',{text:T('stat_live')})]),
+    h('div',{class:'c n'},[h('b',{text:String(S.creators.length)}),h('span',{text:T('stat_creators')})])])]));
+
+  /* الشريط العاجل */
   if(on('ticker')){
     var items=news.map(function(n){return n.title}).filter(Boolean);
     if(S.live.length)items.push('يبث الآن: '+S.live.slice(0,5).map(function(c){return c.name}).join('، '));
     if(!items.length)items.push(st.name||'MT TIMES');
+    while(items.length<4)items=items.concat(items);
     p.append(h('div',{class:'ticker',role:'marquee','aria-label':'شريط الأخبار'},[h('div',{class:'lbl'},[M.icon('bolt'),T('ticker_label')]),
       h('div',{class:'vp'},[h('div',{class:'tr'},items.concat(items).map(function(t){return h('span',{text:t})}))])]));
   }
-  if(st.alert)p.append(h('div',{class:'alert',role:'status'},[h('b',{text:'عاجل'}),h('span',{text:st.alert})]));
 
-  p.append(h('div',{class:'hero',id:'top'},[
-    h('div',{class:'kicker'},[M.icon('live'),T('kicker')]),
-    h('h1',{text:st.name||'MT TIMES'}),
-    st.tag?h('p',{class:'tag',text:st.tag}):null,
-    h('div',{class:'cta'},[
-      h('a',{class:'btn light',href:M.X_URL,target:'_blank',rel:'noopener'},[M.icon('x'),T('btn_x')+' '+M.X_HANDLE]),
-      h('a',{class:'btn primary',href:'creators.html'},[M.icon('users'),T('btn_creators')]),
-      h('a',{class:'btn',href:'game.html'},[M.icon('game'),T('btn_game')])]),
-    h('div',{class:'clockcard'},[h('div',{class:'z'},[M.icon('clock'),T('clock_label')]),
-      h('div',{class:'t'},[h('span',{id:'clk',text:'--:--:--'}),h('small',{id:'ampm'})]),
-      h('div',{class:'d',id:'gdate'}),h('div',{class:'d',id:'hdate'})])]));
+  /* على الهواء */
+  if(on('live'))p.append(band('b2',[head(T('sec_live'),S.live.length,h('a',{class:'more',href:'creators.html'},['كل المبدعين',M.icon('back')])),
+    S.live.length?h('div',{class:'rail'},S.live.map(M.poster)):h('div',{class:'empty',text:T('empty_live')})],'live'));
 
-  if(on('stats'))p.append(h('div',{class:'kpis'},[
-    h('div',{class:'pn kpi'},[h('span',{class:'ic'},[M.icon('live')]),h('div',{},[h('div',{class:'n',text:String(S.live.length)}),h('div',{class:'l',text:T('stat_live')})])]),
-    h('div',{class:'pn kpi'},[h('span',{class:'ic'},[M.icon('users')]),h('div',{},[h('div',{class:'n',text:String(S.creators.length)}),h('div',{class:'l',text:T('stat_creators')})])])]));
+  /* الأخبار */
+  if(on('news')){
+    var body;
+    if(!news.length)body=h('div',{class:'empty',text:T('empty_news')});
+    else{
+      var n0=news[0],r0=n0.date?M.rel(n0.date):'';
+      var lead=h('article',{class:'lead'},[
+        h('div',{style:'display:grid;gap:12px;min-width:0'},[
+          n0.date?h('span',{class:'dt o',text:M.fdate(n0.date)+(r0?' · '+r0:'')}):null,
+          h('h3',{text:n0.title||''}),n0.body?h('p',{text:n0.body}):null]),
+        mediaBlock(n0.media)]);
+      body=h('div',{},[lead].concat(news.slice(1).map(function(n){
+        var r=n.date?M.rel(n.date):'';
+        return h('article',{class:'item'},[n.date?h('span',{class:'dt',text:M.fdate(n.date)+(r?' · '+r:'')}):null,h('h3',{text:n.title||''}),n.body?h('p',{text:n.body}):null,mediaBlock(n.media)])})));
+    }
+    p.append(band('paper',[head(T('sec_news'),news.length||null),body],'news'));
+  }
 
-  if(on('live'))p.append(sec('live','live',T('sec_live'),S.live.length?h('div',{class:'stories'},S.live.map(M.poster)):h('div',{class:'empty',text:T('empty_live')}),
-    h('a',{class:'more',href:'creators.html'},['الكل',M.icon('out')])));
-
-  if(on('news'))p.append(sec('news','news',T('sec_news'),news.length?h('div',{class:'feed'},news.map(function(n,i){
-    var r=n.date?M.rel(n.date):'';
-    return h('article',{class:'pn post'+(i===0?' lead':'')},[
-      n.date?h('div',{class:'top'},[h('span',{text:M.fdate(n.date)+(r?' · '+r:'')})]):null,
-      h('h3',{text:n.title||''}),n.body?h('p',{text:n.body}):null,mediaBlock(n.media)])})):h('div',{class:'empty',text:T('empty_news')})));
-
+  /* اللقطات والمقاطع */
   var ph=D.photos.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.created_at||'').localeCompare(a.created_at||'')}).slice(0,12);
-  if(on('photos'))p.append(sec('photos','photo',T('sec_photos'),ph.length?h('div',{class:'gal'},ph.map(function(x){
-    var m=M.media(x.media);return h('figure',{},[m?h('div',{class:'media'},[m]):null,x.caption?h('figcaption',{text:x.caption}):null])})):h('div',{class:'empty',text:T('empty_photos')})));
+  if(on('photos'))p.append(band('',[head(T('sec_photos'),ph.length||null),ph.length?h('div',{class:'gal'},ph.map(function(x){
+    var m=M.media(x.media);return h('figure',{},[m?h('div',{class:'media'},[m]):null,x.caption?h('figcaption',{text:x.caption}):null])})):h('div',{class:'empty',text:T('empty_photos')})],'photos'));
 
-  if(on('more'))p.append(sec('more','bolt',T('sec_more'),h('div',{class:'tiles'},[
-    h('a',{class:'pn tile',href:'creators.html'},[h('span',{class:'ic'},[M.icon('users')]),h('h3',{text:T('tile1_t')}),h('p',{text:T('tile1_p')})]),
-    h('a',{class:'pn tile',href:'game.html'},[h('span',{class:'ic'},[M.icon('game')]),h('h3',{text:T('tile2_t')}),h('p',{text:T('tile2_p')})])])));
+  /* شريط الأسماء */
+  if(on('crew')&&S.creators.length){
+    var nm=S.creators.slice(0,36).map(function(c){return c.name});
+    p.append(h('div',{class:'crewhd in'}),h('a',{class:'crew',href:'creators.html','aria-label':T('sec_crew')},[h('div',{class:'tr'},nm.concat(nm).map(function(t){return h('span',{text:t})}))]));
+  }
 
-  var links=D.links.filter(function(l){return l.name&&M.safeUrl(l.url)});
-  p.append(h('footer',{},[
-    links.length?h('div',{class:'flinks'},links.map(function(l){return h('a',{class:'btn sm',href:M.safeUrl(l.url),target:'_blank',rel:'noopener',text:l.name})})):null,
-    h('a',{class:'btn sm light',href:M.X_URL,target:'_blank',rel:'noopener',style:'width:max-content'},[M.icon('x'),M.X_HANDLE]),
-    h('div',{class:'fcopy'},[h('b',{text:T('footer_copy')}),h('span',{text:T('footer_tag')})])]));
+  /* لافتة اللعبة */
+  if(on('game'))p.append(h('section',{class:'gban'},[h('div',{class:'art','aria-hidden':'true',html:null}),h('div',{class:'in'},[
+    h('h2',{text:T('gban_t')}),h('p',{text:T('gban_p')}),
+    h('a',{class:'btn',href:'game.html'},[M.icon('crescent'),T('gban_btn')])])]));
+  var art=$('.gban .art');if(art)art.innerHTML='<svg viewBox="0 0 200 200" fill="#0a0c11"><path d="M150 112a62 62 0 1 1-62-84 50 50 0 0 0 62 84z"/><path d="M158 40l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/></svg>';
+
+  p.append(M.footer(st,D.links));
   M.tick();window.scrollTo(0,y);
 }
 function load(first){
