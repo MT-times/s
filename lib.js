@@ -119,6 +119,7 @@ L.tick=function(){
 /* الهيكل المشترك: رأس + شريط تنقل ثابت */
 var NAV=[['home','nav_home','index.html'],['users','nav_creators','creators.html'],['game','nav_game','game.html']];
 L.chrome=function(active){
+  document.body.insertBefore(h('div',{id:'bg','aria-hidden':'true'},[h('div',{class:'img'}),h('div',{class:'shade'})]),document.body.firstChild);
   var head=h('header',{class:'hd'},[h('div',{class:'in'},[
     h('a',{class:'brandlink',href:'index.html','aria-label':'MT TIMES'},[h('img',{class:'logo',src:'logo.png',alt:'',width:'34',height:'34'}),h('span',{class:'bname',text:'MT TIMES'})]),
     h('a',{class:'xbtn',href:L.X_URL,target:'_blank',rel:'noopener','aria-label':'حساب MT TIMES على X'},[L.icon('x'),h('span',{class:'xh',text:L.X_HANDLE})])])]);
