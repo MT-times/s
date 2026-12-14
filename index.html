@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app"><main id="pub"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js?v=8"></script>
+<script src="lib.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -44,12 +44,12 @@ function render(){
       h('a',{class:'btn light',href:M.X_URL,target:'_blank',rel:'noopener'},[M.icon('x'),T('btn_x')+' '+M.X_HANDLE])])])]));
 
   /* الوقت والأرقام */
-  if(on('stats'))p.append(h('section',{class:'dl'},[h('div',{class:'in'},[
+  if(on('stats'))p.append(h('section',{class:'dl'},[h('div',{class:'in'},[h('div',{class:'dcard'},[
     h('div',{class:'c clk'},[h('div',{class:'lbl'},[M.icon('clock'),T('clock_label')]),
       h('div',{class:'t'},[h('span',{id:'clk',text:'--:--:--'}),h('small',{id:'ampm'})]),
       h('div',{class:'dd'},[h('span',{id:'gdate'}),h('span',{id:'hdate'})])]),
     h('div',{class:'c n live'},[h('b',{text:String(S.live.length)}),h('span',{text:T('stat_live')})]),
-    h('div',{class:'c n'},[h('b',{text:String(S.creators.length)}),h('span',{text:T('stat_creators')})])])]));
+    h('div',{class:'c n'},[h('b',{text:String(S.creators.length)}),h('span',{text:T('stat_creators')})])])])]));
 
   /* الشريط العاجل */
   if(on('ticker')){
@@ -57,8 +57,8 @@ function render(){
     if(S.live.length)items.push('يبث الآن: '+S.live.slice(0,5).map(function(c){return c.name}).join('، '));
     if(!items.length)items.push(st.name||'MT TIMES');
     while(items.length<4)items=items.concat(items);
-    p.append(h('div',{class:'ticker',role:'marquee','aria-label':'شريط الأخبار'},[h('div',{class:'lbl'},[M.icon('bolt'),T('ticker_label')]),
-      h('div',{class:'vp'},[h('div',{class:'tr'},items.concat(items).map(function(t){return h('span',{text:t})}))])]));
+    p.append(h('div',{class:'tkw in'},[h('div',{class:'ticker',role:'marquee','aria-label':'شريط الأخبار'},[h('div',{class:'lbl'},[M.icon('bolt'),T('ticker_label')]),
+      h('div',{class:'vp'},[h('div',{class:'tr'},items.concat(items).map(function(t){return h('span',{text:t})}))])])]));
   }
 
   /* على الهواء */
@@ -95,9 +95,9 @@ function render(){
   }
 
   /* لافتة اللعبة */
-  if(on('game'))p.append(h('section',{class:'gban'},[h('div',{class:'art','aria-hidden':'true',html:null}),h('div',{class:'in'},[
+  if(on('game'))p.append(h('section',{class:'gban'},[h('div',{class:'in'},[h('div',{class:'gcard'},[h('div',{class:'art','aria-hidden':'true',html:null}),
     h('h2',{text:T('gban_t')}),h('p',{text:T('gban_p')}),
-    h('a',{class:'btn',href:'game.html'},[M.icon('crescent'),T('gban_btn')])])]));
+    h('a',{class:'btn',href:'game.html'},[M.icon('crescent'),T('gban_btn')])])])]));
   var art=$('.gban .art');if(art)art.innerHTML='<svg viewBox="0 0 200 200" fill="#0b0705"><path d="M150 112a62 62 0 1 1-62-84 50 50 0 0 0 62 84z"/><path d="M158 40l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/></svg>';
 
   p.append(M.footer(st,D.links));

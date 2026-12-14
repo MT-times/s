@@ -120,12 +120,13 @@ L.tick=function(){
 var NAV=[['home','nav_home','index.html'],['users','nav_creators','creators.html'],['game','nav_game','game.html']];
 L.chrome=function(active){
   document.body.insertBefore(h('div',{id:'bg','aria-hidden':'true'},[h('div',{class:'img'}),h('div',{class:'shade'})]),document.body.firstChild);
+  var nav=h('nav',{class:'seg','aria-label':'الأقسام'},NAV.map(function(n){
+    return h('a',{href:n[2],'aria-current':active===n[0]?'page':null},[L.icon(n[0]),h('span',{'data-t':n[1],text:TMAP[n[1]]})])}));
   var head=h('header',{class:'hd'},[h('div',{class:'in'},[
-    h('a',{class:'brandlink',href:'index.html','aria-label':'MT TIMES'},[h('img',{class:'logo',src:'logo.png',alt:'',width:'34',height:'34'}),h('span',{class:'bname',text:'MT TIMES'})]),
+    h('a',{class:'brandlink',href:'index.html','aria-label':'MT TIMES'},[h('img',{class:'logo',src:'logo.png',alt:'',width:'40',height:'40'}),h('span',{class:'bname',text:'MT TIMES'})]),
+    nav,
     h('a',{class:'xbtn',href:L.X_URL,target:'_blank',rel:'noopener','aria-label':'حساب MT TIMES على X'},[L.icon('x'),h('span',{class:'xh',text:L.X_HANDLE})])])]);
-  var nav=h('nav',{class:'seg','aria-label':'الأقسام'},[h('div',{class:'in'},NAV.map(function(n){
-    return h('a',{href:n[2],'aria-current':active===n[0]?'page':null},[L.icon(n[0]),h('span',{'data-t':n[1],text:TMAP[n[1]]})])}))]);
-  var app=L.$('#app');app.insertBefore(nav,app.firstChild);app.insertBefore(head,app.firstChild);
+  var app=L.$('#app');app.insertBefore(head,app.firstChild);
 };
 /* يطبّق الإعدادات المحفوظة: الاسم، حساب X، الشعار، نصوص القائمة */
 L.applyBrand=function(st){
