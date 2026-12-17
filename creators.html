@@ -3,56 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0705">
-<title>صناع المحتوى | MT TIMES</title>
-<meta name="description" content="قنوات كيك وحسابات X لصناع المحتوى في سيرفر MT، مع من يبث الآن.">
+<meta name="theme-color" content="#0c0d10">
+<title>المبدعين — MT TIMES</title>
+<meta name="description" content="صناع محتوى سيرفر MT وقنواتهم على كيك وحساباتهم على X.">
 <link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=13">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div id="app"><main id="pub"></main></div>
+<div id="app"><main id="main"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js?v=11"></script>
+<script src="lib.js?v=13"></script>
 <script>
 (function(){
 'use strict';
-var M=window.MT,h=M.h,$=M.$,D=null,sig='',q='',onlyLive=false,st={};
-M.chrome('users');
-var root=$('#pub');
-var title=h('h1'),sub=h('p');
-var search=h('input',{type:'search',id:'q',placeholder:'ابحث عن اسم...',autocomplete:'off',dir:'auto','aria-label':'بحث'});
-var chipAll=h('button',{class:'chipbtn',type:'button'}),chipLive=h('button',{class:'chipbtn',type:'button'});
-var count=h('span',{class:'muted2'});
-var grid=h('div',{class:'cgrid'}),foot=h('div');
-root.append(h('section',{class:'pgh'},[h('div',{class:'in'},[title,sub])]),
-  h('div',{class:'toolbar'},[h('div',{class:'in'},[h('div',{class:'search'},[M.icon('search'),search]),h('div',{class:'chips'},[chipAll,chipLive])])]),
-  h('div',{class:'in',style:'padding-block:16px 36px;display:grid;gap:12px'},[count,grid]),foot);
+var M=window.MT,h=M.h,$=M.$,main=$('#main'),D=null,q='',onlyLive=false;
+M.chrome('creators');M.fx();
 function render(){
-  st=D.settings||{};M.applyBrand(st);
-  title.textContent=M.T(st,'creators_title');sub.textContent=M.T(st,'creators_sub');
-  var list=M.stats(D).creators.slice().sort(function(a,b){return (b.live?1:0)-(a.live?1:0)||(b.photo?1:0)-(a.photo?1:0)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())});
-  var nLive=list.filter(function(c){return c.live}).length;
-  chipAll.textContent='الكل ('+list.length+')';chipLive.textContent='مباشر ('+nLive+')';
-  chipAll.setAttribute('aria-pressed',String(!onlyLive));chipLive.setAttribute('aria-pressed',String(onlyLive));
-  var s=q.trim().toLowerCase();
-  var shown=list.filter(function(c){return (!onlyLive||c.live)&&(!s||c.name.toLowerCase().indexOf(s)>-1||c.slug.indexOf(s)>-1)});
-  count.textContent=shown.length+' نتيجة';
-  grid.textContent='';
-  if(!shown.length)grid.append(h('div',{class:'empty',style:'grid-column:1/-1',text:onlyLive?'ما فيه أحد يبث الآن.':'ما فيه نتائج لهذا الاسم.'}));
-  shown.forEach(function(c){grid.append(M.poster(c))});
-  foot.textContent='';foot.append(M.footer(st,D.links));
+  var st=D.settings||{},T=function(k){return M.T(st,k)};M.applyBrand(st);
+  var S=M.stats(D),grid=h('div',{class:'cgrid'}),cnt=h('span',{class:'muted2'});
+  var s=h('div',{class:'search'},[M.icon('search'),h('input',{type:'search',id:'q',placeholder:'ابحث عن اسم...',dir:'auto','aria-label':'بحث',value:q})]);
+  var all=h('button',{class:'chipbtn',type:'button','aria-pressed':'true',text:'الكل ('+S.creators.length+')'}),lv=h('button',{class:'chipbtn',type:'button','aria-pressed':'false',text:'مباشر ('+S.live.length+')'});
+  function fill(){
+    grid.textContent='';var t=q.trim().toLowerCase();
+    var list=S.creators.filter(function(c){return (!onlyLive||c.live)&&(!t||c.name.toLowerCase().indexOf(t)>-1||c.slug.indexOf(t)>-1)});
+    list.sort(function(a,b){return (b.live-a.live)||((!!b.photo)-(!!a.photo))||a.name.localeCompare(b.name)});
+    cnt.textContent=list.length+' نتيجة';
+    if(!list.length){grid.className='';grid.append(h('div',{class:'empty',text:'ما لقينا أحد.'}));return}
+    grid.className='cgrid';list.forEach(function(c){grid.append(M.card(c))})}
+  all.addEventListener('click',function(){onlyLive=false;all.setAttribute('aria-pressed','true');lv.setAttribute('aria-pressed','false');fill()});
+  lv.addEventListener('click',function(){onlyLive=true;lv.setAttribute('aria-pressed','true');all.setAttribute('aria-pressed','false');fill()});
+  s.querySelector('input').addEventListener('input',function(e){q=e.target.value;fill()});
+  var p=h('div',{},[
+    h('section',{class:'pgh'},[h('div',{class:'in'},[h('h1',{text:T('creators_title')}),h('p',{text:T('creators_sub')})])]),
+    h('section',{class:'sec tight'},[h('div',{class:'in'},[h('div',{class:'toolbar'},[s,h('div',{class:'chips'},[all,lv]),cnt]),grid])]),
+    M.footer(st,D.links)]);
+  main.textContent='';main.append(p);fill();
 }
-search.addEventListener('input',function(){q=search.value;if(D)render()});
-chipAll.addEventListener('click',function(){onlyLive=false;if(D)render()});
-chipLive.addEventListener('click',function(){onlyLive=true;if(D)render()});
-function load(first){
-  M.loadAll().then(function(d){var s=JSON.stringify([d.creators,d.settings,d.links]);if(s!==sig||first){sig=s;D=d;render()}}).catch(function(){if(!D){D=M.demo();render()}});
-}
-load(true);setInterval(load,30000);
+var first=true;
+function load(){M.loadAll().then(function(x){var changed=!D||JSON.stringify(x.creators)!==JSON.stringify(D.creators);D=x;if(first||changed){first=false;var y=window.scrollY;render();window.scrollTo(0,y)}}).catch(function(){if(!D){D=M.demo();render()}})}
+load();setInterval(load,30000);
 })();
 </script>
 </body>
