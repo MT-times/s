@@ -82,15 +82,15 @@ function pick(){
   else box=h('div',{class:'scenes'},list.map(function(sc){
     var segs=segsOf(sc),tot=segs.reduce(function(a,s){return a+(s.e-s.s)},0);
     var cv=h('div',{class:'cv'}),cover=M.safeUrl(sc.cover);
-    if(sc.script){cv.className='cv gr g'+(Math.abs(String(sc.id).split('').reduce(function(a,c){return a+c.charCodeAt(0)},0))%6);cv.append(h('span',{class:'lng',text:sc.lang==='en'?'EN · مترجم':'عربي'}),h('b',{class:'big',text:sc.series||''}))}
-    else if(cover)cv.append(h('img',{src:cover,alt:'',loading:'lazy'}));
+    if(cover)cv.append(h('img',{src:cover,alt:'',loading:'lazy'}),h('span',{class:'lng',text:sc.lang==='en'?'EN · مترجم':'عربي'}));
+    else if(sc.script){cv.className='cv gr g'+(Math.abs(String(sc.id).split('').reduce(function(a,c){return a+c.charCodeAt(0)},0))%6);cv.append(h('span',{class:'lng',text:sc.lang==='en'?'EN · مترجم':'عربي'}),h('b',{class:'big',text:sc.series||''}))}
     else{var pv=h('video',{src:M.safeUrl(sc.video)+'#t=0.6',preload:'metadata',muted:true,playsinline:true});pv.muted=true;cv.append(pv)}
     cv.append(h('span',{class:'pl'},[M.icon('play')]));
     var b=h('button',{class:'scn sp',type:'button'},[cv,h('div',{class:'bd'},[
       sc.series?h('span',{class:'se',text:sc.series}):null,h('h3',{text:sc.title||'مشهد'}),sc.desc?h('p',{text:sc.desc}):null,
       h('div',{class:'metas'},[h('span',{},[M.icon('users'),sc.roles.length+' أدوار']),h('span',{},[M.icon('mic'),segs.length+(sc.script?' سطر':' مقاطع')]),sc.script?null:h('span',{},[M.icon('clock'),'تمثيل '+M.fmtTime(tot)])])])]);
     b.addEventListener('click',function(){start(sc)});return b}));
-  shell([h('div',{class:'panel'},[h('h2',{text:'اختر المشهد'}),h('p',{class:'muted',text:'كل مشهد من مسلسل أو فيلم، وله أدوار. كل لاعب ياخذ دور أو أكثر ويقلّد صوت الشخصية، ويقدر يعيد المحاولة لين يطلع أحسن تمثيل.'})]),box])}
+  shell([h('div',{class:'panel'},[h('h2',{text:M.T(D.settings,'stage_pick_h')}),h('p',{class:'muted',text:'كل مشهد من مسلسل أو فيلم، وله أدوار. كل لاعب ياخذ دور أو أكثر ويقلّد صوت الشخصية، ويقدر يعيد المحاولة لين يطلع أحسن تمثيل.'})]),box])}
 function start(sc){
   G={tok:0,scene:sc,segs:segsOf(sc),players:[],assign:{},takes:{},pick:{},rx:{},stars:{},qi:0,busy:false};
   var n=Math.max(1,Math.min(8,sc.roles.length));
@@ -103,6 +103,7 @@ function autoAssign(){
 /* ---------- 2) توزيع الأدوار ---------- */
 function cast(){
   var pv;
+  var clip=null;if(G.scene.script&&M.safeUrl(G.scene.video)){clip=h('video',{src:M.safeUrl(G.scene.video),controls:true,playsinline:true,preload:'metadata'});clip.setAttribute('playsinline','');clip=h('div',{class:'vprev',style:'max-width:100%'},[clip])}
   if(G.scene.script){pv=h('details',{class:'scr'},[h('summary',{text:'اقرأ نص المشهد كامل'})].concat(G.segs.map(function(sg){var r=roleOf(sg.role);return h('div',{class:'sl'},[h('b',{text:r.name}),h('span',{dir:'auto',text:sg.line}),sg.tr?h('small',{text:sg.tr}):null])})))}
   else{pv=h('video',{src:G.scene.video,controls:true,playsinline:true,preload:'metadata'});pv.setAttribute('playsinline','')}
   var plBox=h('div',{class:'pls'}),roleBox=h('div',{class:'roles'});
@@ -121,7 +122,7 @@ function cast(){
       var sel=h('select',{'aria-label':'اللاعب اللي ياخذ دور '+r.name},G.players.map(function(p){return h('option',{value:p.id,text:p.name,selected:G.assign[r.id]===p.id})}));
       sel.addEventListener('change',function(){G.assign[r.id]=sel.value;fillLoad()});
       var secs=secsOf(r.id),cnt=G.segs.filter(function(s){return s.role===r.id}).length;
-      roleBox.append(h('div',{class:'role'},[h('div',{class:'rn'},[h('b',{text:r.name}),(r.hero||secs>=maxS&&secs>0)?h('span',{class:'hero2',text:'دور بطولي'}):null]),
+      roleBox.append(h('div',{class:'role'},[M.safeUrl(r.photo)?h('img',{class:'rph',src:M.safeUrl(r.photo),alt:r.actor||r.name,loading:'lazy'}):null,h('div',{class:'rn'},[h('b',{text:r.name}),(r.hero||secs>=maxS&&secs>0)?h('span',{class:'hero2',text:'دور بطولي'}):null]),
         h('small',{text:(r.actor?r.actor+' · ':'')+cnt+(G.scene.script?' سطر':' مقاطع · '+M.fmtTime(secs))}),sel]))});
     fillLoad()}
   var load=h('div',{class:'muted2'});
@@ -133,7 +134,7 @@ function cast(){
     G.queue=[];G.players.forEach(function(p){G.segs.forEach(function(s){if(G.assign[s.role]===p.id)G.queue.push(s)})});
     G.qi=0;G.ready=null;go('record')}},[M.icon('mic'),'ابدأ التسجيل']);
   shell([
-    h('div',{class:'panel'},[h('h2',{text:G.scene.title||'المشهد'}),G.scene.desc?h('p',{class:'muted',text:G.scene.desc}):null,G.scene.script?pv:h('div',{class:'vprev',style:'max-width:100%'},[pv])]),
+    h('div',{class:'panel'},[h('h2',{text:G.scene.title||'المشهد'}),G.scene.desc?h('p',{class:'muted',text:G.scene.desc}):null,G.scene.script?h('div',{class:'rows'},[clip,pv]):h('div',{class:'vprev',style:'max-width:100%'},[pv])]),
     h('div',{class:'panel'},[h('h2',{text:'اللاعبين'}),h('p',{class:'muted2',text:'من 1 إلى 8 لاعبين. تقدر تعطي لاعب أكثر من دور.'}),plBox]),
     h('div',{class:'panel'},[h('h2',{text:'الأدوار'}),roleBox,load]),
     h('div',{class:'ctl'},[go2,h('button',{class:'btn ghost',type:'button',onclick:function(){go('pick')}},[M.icon('arrow'),'مشهد ثاني'])])])}
@@ -209,6 +210,7 @@ function renderRecord(){
   var sc=G.scene,vs;
   if(sc.script){
     vs=h('div',{class:'vstage tele'},[h('div',{class:'cd',id:'cd',hidden:true}),h('span',{class:'badge2',id:'recb',hidden:true},[h('i'),'يسجّل...']),
+      M.safeUrl(role.photo)?h('img',{class:'tl-ph',src:M.safeUrl(role.photo),alt:role.actor||role.name}):null,
       h('div',{class:'tl-role',text:role.name+(role.actor?' · '+role.actor:'')}),
       h('p',{class:'tl-line',dir:'auto',text:seg.line}),seg.tr?h('p',{class:'tl-tr',text:seg.tr}):null])}
   else vs=h('div',{class:'vstage'},[G.v,h('div',{class:'cd',id:'cd',hidden:true}),h('span',{class:'badge2',id:'recb',hidden:true},[h('i'),'يسجّل...']),
@@ -223,6 +225,7 @@ function renderRecord(){
     h('div',{class:'panel'},[
       h('div',{class:'who2'},[h('span',{class:'av2',text:initials(pl.name)}),h('div',{},[h('b',{text:pl.name+' — '+role.name}),h('small',{text:(sc.script?'السطر ':'المقطع ')+(G.qi+1)+' من '+G.queue.length+(sc.script?'':' · '+M.fmtTime(seg.e-seg.s))})])]),
       vs,
+      (sc.script&&M.safeUrl(sc.video))?h('details',{class:'scr'},[h('summary',{text:'شاهد المقطع الأصلي (بدون تسجيل)'}),h('video',{src:M.safeUrl(sc.video),controls:true,playsinline:true,preload:'none',style:'width:100%;border-radius:12px;margin-top:10px'})]):null,
       sc.script?null:h('div',{class:seg.line?'linebox':'linebox empty2',text:seg.line||'ما فيه نص مكتوب. قلّد اللي تسمعه بنفس الأداء.'}),
       h('div',{class:'ctl'},[
         sc.script?null:h('button',{class:'btn lockable',type:'button',onclick:function(){playOriginal(seg)}},[M.icon('volume'),'شاهد الأصل']),
@@ -272,7 +275,7 @@ function watchScript(){
     var f=h('span',{class:'fly',text:e,style:'left:'+(10+Math.random()*80)+'%;bottom:16%'});vs.append(f);setTimeout(function(){f.remove()},1500);
     if(cur){var pl=playerOf(cur);G.rx[pl.id]=(G.rx[pl.id]||0)+1}}})}));
   var cnt=Object.keys(G.takes).filter(function(k){return G.takes[k].length}).length;
-  shell([h('div',{class:'panel'},[h('h2',{text:'المشهد بأصواتكم'}),
+  shell([h('div',{class:'panel'},[h('h2',{text:M.T(D.settings,'stage_watch_h')}),
     h('p',{class:'muted',text:cnt?'كل الممثلين ينتظرون، وبعدين يبدأ المشهد سطر سطر بأصواتكم. تفاعلوا بالإيموجي والتفاعل يروح للي يتكلم.':'ما سجّلتوا أي سطر. تقدرون ترجعون للتسجيل.'}),
     strip,vs,rx,h('div',{class:'ctl'},[btn,h('button',{class:'btn',type:'button',onclick:function(){go('vote')}},['التصويت',M.icon('skip')]),h('button',{class:'btn ghost',type:'button',onclick:function(){G.qi=0;G.ready=null;go('record')}},[M.icon('mic'),'أعد التسجيل'])])])])}
 
@@ -310,7 +313,7 @@ function watch(){
     if(active){var pl=playerOf(active);G.rx[pl.id]=(G.rx[pl.id]||0)+1}}})}));
   var cnt=Object.keys(G.takes).filter(function(k){return G.takes[k].length}).length;
   shell([h('div',{class:'panel'},[
-      h('h2',{text:'المشهد بأصواتكم'}),
+      h('h2',{text:M.T(D.settings,'stage_watch_h')}),
       h('p',{class:'muted',text:cnt?'يشتغل المشهد، وكل مقطع مسجّل ينسمع بصوت اللاعب بدل صوت الممثل. تفاعلوا بالإيموجي، والتفاعل يروح للي يتكلم.':'ما سجّلتوا أي مقطع، فبيشتغل المشهد بصوته الأصلي.'}),
       vs,rx,h('div',{class:'ctl'},[btnPlay,h('button',{class:'btn',type:'button',onclick:function(){go('vote')}},['التصويت',M.icon('skip')]),h('button',{class:'btn ghost',type:'button',onclick:function(){G.qi=0;G.ready=null;go('record')}},[M.icon('mic'),'أعد التسجيل'])])])])}
 
@@ -322,8 +325,33 @@ function vote(){
     for(var i=1;i<=5;i++)(function(i){var b=h('button',{type:'button',class:i<=cur?'on':'','aria-label':i+' من 5'},[M.icon('star')]);
       b.addEventListener('click',function(){G.stars[p.id]=i;Array.prototype.forEach.call(st.children,function(x,k){x.classList.toggle('on',k<i)})});st.append(b)})(i);
     return h('div',{class:'vote'},[h('div',{class:'nm'},[h('b',{text:p.name}),h('small',{text:roles})]),st])});
-  shell([h('div',{class:'panel'},[h('h2',{text:'من أفضل ممثل؟'}),h('p',{class:'muted',text:'قيّموا كل لاعب من 5 نجوم حسب أدائه وتقليده للشخصية.'}),h('div',{class:'rows'},rows),
+  shell([h('div',{class:'panel'},[h('h2',{text:M.T(D.settings,'stage_vote_h')}),h('p',{class:'muted',text:'قيّموا كل لاعب من 5 نجوم حسب أدائه وتقليده للشخصية.'}),h('div',{class:'rows'},rows),
     h('div',{class:'ctl'},[h('button',{class:'btn primary',type:'button',onclick:function(){go('result')}},[M.icon('star'),'شف النتائج']),h('button',{class:'btn ghost',type:'button',onclick:function(){go('watch')}},[M.icon('arrow'),'رجوع للمشاهدة'])])])])}
+
+
+/* سماع أصوات المقلّدين بعد النهاية */
+function voicesPanel(){
+  var now=h('div',{class:'vnow',hidden:true}),btns=[];
+  function takeOf(seg){var t=G.takes[seg.id];return t&&t[G.pick[seg.id]]}
+  function stopAll(){G.tok++;if(G.src){try{G.src.stop()}catch(e){}G.src=null}now.hidden=true;btns.forEach(function(b){b.classList.remove('primary')})}
+  function seq(list,btn){
+    if(btn.classList.contains('primary')){stopAll();return}
+    stopAll();var my=++G.tok;btn.classList.add('primary');ac();
+    (function nx(i){
+      if(my!==G.tok)return;
+      while(i<list.length&&!takeOf(list[i]))i++;
+      if(i>=list.length){stopAll();return}
+      var sg=list[i],tk=takeOf(sg),pl=playerOf(sg);
+      now.hidden=false;now.textContent=pl.name+' · '+roleOf(sg.role).name+(sg.line?': '+sg.line:'');
+      G.src=playSource(tk.buf,0);setTimeout(function(){nx(i+1)},tk.buf.duration*1000+350)})(0)}
+  var rows=G.players.map(function(p){
+    var mine=G.segs.filter(function(sg){return G.assign[sg.role]===p.id&&takeOf(sg)});
+    var b=h('button',{class:'btn sm',type:'button',disabled:!mine.length},[M.icon('play'),mine.length?'استمع ('+mine.length+')':'بدون تسجيل']);
+    btns.push(b);b.addEventListener('click',function(){seq(mine,b)});
+    return h('div',{class:'vrow'},[h('span',{class:'av2s',text:initials(p.name)}),h('b',{text:p.name}),b])});
+  var all=G.segs.filter(takeOf),ba=h('button',{class:'btn',type:'button',disabled:!all.length},[M.icon('play'),'شغّل الكل بالترتيب']);
+  btns.push(ba);ba.addEventListener('click',function(){seq(all,ba)});
+  return h('div',{class:'panel'},[h('h2',{text:M.T(D.settings,'stage_voices_h')}),h('p',{class:'muted',text:'اسمعوا أصوات اللي قلّدوا بالترتيب، كل واحد وتمثيله.'}),h('div',{class:'vrows'},rows),h('div',{class:'ctl'},[ba]),now])}
 
 /* ---------- 6) النتائج ---------- */
 function result(){
@@ -332,7 +360,7 @@ function result(){
       st=G.stars[p.id]||0,rx=G.rx[p.id]||0;
     return{p:p,secs:secs,st:st,rx:rx,score:st*10+rx}}).sort(function(a,b){return b.score-a.score||b.secs-a.secs});
   var win=list[0];
-  shell([h('div',{class:'panel'},[h('h2',{text:'النتائج'}),
+  shell([voicesPanel(),h('div',{class:'panel'},[h('h2',{text:M.T(D.settings,'stage_result_h')}),
     win&&win.score>0?h('div',{class:'note',text:'نجم المشهد: '+win.p.name+' 🏆'}):null,
     h('div',{class:'podium'},list.map(function(r,i){return h('div',{class:'pod'},[h('span',{class:'rk',text:String(i+1)}),
       h('div',{class:'nm'},[h('b',{text:r.p.name}),h('small',{text:r.st+' نجوم · '+r.rx+' تفاعل · '+U(r.secs)+' تمثيل'})]),h('div',{class:'sc'},[String(r.score),h('small',{text:'نقطة'})])])})),
@@ -348,9 +376,6 @@ function render(){
   if(screen==='pick'||!G){screen='pick';pick();return}
   if(screen==='cast')cast();else if(screen==='record')renderRecord();else if(screen==='watch')watch();else if(screen==='vote')vote();else if(screen==='result')result();else pick();
 }
-function conv(b){return{id:b.id,script:true,lang:b.lang,series:b.series,title:b.title,desc:b.desc,
-  roles:b.roles.map(function(r){return{id:r[0],name:r[1],actor:r[2]||'',hero:!!r[3]}}),
-  segs:b.lines.map(function(l,i){return{id:'l'+i,role:l[0],line:l[1],tr:l[2]||''}})}}
-function ready(x){D=x;D.scenes=(window.MT_SCENES||[]).map(conv).concat(D.scenes||[]);render()}
+function ready(x){D=x;D.scenes=M.allScenes(D.scenes).filter(function(sc){return !sc.hide}).map(function(sc){return Object.assign({},sc,{script:M.isScript(sc)})});render()}
 M.loadAll().then(ready).catch(function(){ready(M.demo())});
 })();

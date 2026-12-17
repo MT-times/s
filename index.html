@@ -8,14 +8,15 @@
 <meta name="description" content="موقع يشاركك جميع تفاصيل سيرفر MT: الأخبار، الأطراف، صناع المحتوى المباشرين، ولعبة التمثيل.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <div id="app"><main id="main"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="lib.js?v=13"></script>
+<script src="lib.js?v=14"></script>
+<script src="scenes.js?v=14"></script>
 <script>
 (function(){
 'use strict';
@@ -94,7 +95,7 @@ function render(){
   /* لافتة التمثيل */
   if(on('stage')){
     p.append(sec('tight',null,[h('div',{class:'stbn rv'},[
-      h('div',{class:'tx'},[h('span',{class:'dt'},[M.icon('mic'),D.scenes.length?D.scenes.length+' مشهد جاهز':'جديد']),h('h2',{text:T('sec_stage')}),h('p',{text:T('sub_stage')}),h('a',{class:'btn primary',href:'stage.html'},[M.icon('play'),T('btn_stage')])]),
+      h('div',{class:'tx'},[h('span',{class:'dt'},[M.icon('mic'),(function(){var n=M.allScenes(D.scenes).filter(function(x){return !x.hide}).length;return n?n+' مشهد جاهز':'جديد'})()]),h('h2',{text:T('sec_stage')}),h('p',{text:T('sub_stage')}),h('a',{class:'btn primary',href:'stage.html'},[M.icon('play'),T('btn_stage')])]),
       h('div',{class:'steps'},['اختر مشهد من مسلسل','وزّعوا الأدوار بين اللاعبين','كل واحد يسجّل صوته ويقلّد الممثل','شاهدوا المشهد بأصواتكم وصوّتوا'].map(function(t){return h('div',{text:t})}))])]));
   }
 
