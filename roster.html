@@ -40,7 +40,7 @@ function render(){
       if(!ms.length&&(t||cur==='all'))return;
       total+=ms.length;
       var blk=h('div',{class:'rv',id:'f-'+f.id},[
-        h('div',{class:'rhead',style:'--c:'+(f.color||'#8b95a7')},[h('i'),h('h3',{text:f.name}),h('small',{text:ms.length+' عضو'})]),
+        h('div',{class:'rhead',style:'--c:'+(f.color||'#8b95a7')},[M.safeUrl(f.img)?h('img',{class:'rimg',src:M.safeUrl(f.img),alt:f.name,loading:'lazy'}):h('i'),h('h3',{text:f.name}),h('small',{text:ms.length+' عضو'})]),
         f.desc?h('p',{class:'muted',style:'margin:-6px 0 18px',text:f.desc}):null,
         ms.length?h('div',{class:'mgrid'},ms.map(function(m){return M.memberCard(D,m,open)})):h('div',{class:'empty',text:'ما فيه أعضاء في هذا الطرف بعد.'})]);
       box.append(blk)});

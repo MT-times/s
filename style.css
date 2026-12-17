@@ -473,3 +473,41 @@ details.cr .body{display:grid;gap:14px;padding:16px}
 .search input[type=search]{height:100%}
 .pl2 input[type=text]{padding:6px 0}
 #bg .img{opacity:.46}
+/* صور الأطراف */
+.ftile .fimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(.9);transition:opacity .3s,transform .5s;z-index:0}
+.ftile:hover .fimg{opacity:.5;transform:scale(1.05)}
+.ftile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,16,.1),rgba(12,13,16,.78));z-index:0;pointer-events:none;border-radius:inherit}
+.ftile>*:not(.fimg){position:relative;z-index:1}
+.ftile{overflow:hidden}
+.rhead .rimg{width:44px;height:58px;border-radius:12px;object-fit:cover;border:2px solid var(--c)}
+/* وضع النص: مشاهد بدون فيديو */
+.scn .cv.gr{display:flex;align-items:flex-end;padding:16px;background:linear-gradient(150deg,var(--g1,#243049),var(--g2,#14171f))}
+.scn .cv.gr.g0{--g1:#2a3d63;--g2:#12151d}.scn .cv.gr.g1{--g1:#4b2a3f;--g2:#14121a}.scn .cv.gr.g2{--g1:#23483f;--g2:#10161a}.scn .cv.gr.g3{--g1:#4a3f24;--g2:#16140f}.scn .cv.gr.g4{--g1:#3a2a5c;--g2:#12111a}.scn .cv.gr.g5{--g1:#2b4a52;--g2:#10161a}
+.scn .cv .big{position:relative;font-family:var(--disp);font-weight:800;font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.2;max-width:75%;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.scn .cv .lng{position:absolute;top:14px;inset-inline-end:14px;padding:4px 12px;border-radius:999px;background:rgba(12,13,16,.6);font-size:.78rem;font-weight:700}
+.tools{display:flex;justify-content:flex-end}
+.mutebtn[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.tele{aspect-ratio:auto;min-height:clamp(260px,42vw,380px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:48px 24px 40px;background:radial-gradient(120% 120% at 50% 0%,#1d2230,#0b0c10)}
+.tele .tl-role{color:var(--o2);font-weight:700;font-size:.95rem;letter-spacing:.02em}
+.tele .tl-line{margin:0;font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,3.6vw,2.1rem);line-height:1.6;max-width:30ch}
+.tele .tl-tr{margin:0;color:var(--mut);font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.8;max-width:42ch}
+.tele .tl-tr:not([hidden]){display:block}
+.scr{border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card2)}
+.scr summary{cursor:pointer;font-weight:700}
+.scr .sl{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}
+.scr .sl b{color:var(--o2);font-size:.85rem}.scr .sl small{color:var(--mut)}
+/* انتظار اللاعبين */
+.waitrow,.cstrip{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.wt,.cp{display:grid;justify-items:center;gap:4px;min-width:84px;padding:12px 10px;border-radius:18px;background:var(--card2);border:1px solid var(--line);position:relative}
+.wt i,.cp i{width:46px;height:46px;border-radius:50%;background:var(--line2);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--disp);font-weight:800}
+.wt small,.cp small{color:var(--mut);font-size:.78rem}
+.cp b{font-size:.9rem}
+.wt em,.cp em{display:flex;gap:4px;font-style:normal;height:8px}
+.wt u,.cp u{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:wdot 1.2s infinite both}
+.wt u:nth-child(2),.cp u:nth-child(2){animation-delay:.2s}.wt u:nth-child(3),.cp u:nth-child(3){animation-delay:.4s}
+@keyframes wdot{0%,80%,100%{opacity:.2;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+.cp.wait{opacity:.6}
+.cp.talk{opacity:1;border-color:var(--o);box-shadow:0 0 0 3px color-mix(in srgb,var(--o) 25%,transparent)}
+.cp.talk i{background:var(--o);color:var(--ink)}
+.cp.talk em{visibility:hidden}
+html.rm .wt u,html.rm .cp u{animation:none}
