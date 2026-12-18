@@ -82,7 +82,7 @@ L.TEXT_DEFS=[
  ['news_title','صفحة الأخبار: العنوان','الأخبار'],['news_sub','صفحة الأخبار: الوصف','كل الأخبار المهمة عن السيرفر، من الأحدث للأقدم.'],
  ['roster_title','صفحة الأطراف: العنوان','الأطراف'],['roster_sub','صفحة الأطراف: الوصف','اختر الطرف وتصفح أعضاءه.'],
  ['creators_title','صفحة المبدعين: العنوان','مبدعو MT'],['creators_sub','صفحة المبدعين: الوصف','قناة كيك وحساب X لكل صانع محتوى في السيرفر.'],
- ['stage_pick_h','التمثيل: عنوان اختيار المشهد','اختر المشهد'],['stage_watch_h','التمثيل: عنوان المشاهدة','المشهد بأصواتكم'],['stage_vote_h','التمثيل: عنوان التصويت','من أفضل ممثل؟'],['stage_result_h','التمثيل: عنوان النتائج','النتائج'],['stage_voices_h','التمثيل: عنوان سماع الأصوات','استمعوا لأصواتكم'],['stage_title','صفحة التمثيل: العنوان','لعبة التمثيل'],['stage_sub','صفحة التمثيل: الوصف','قلّد الممثلين: وزّعوا الأدوار، سجّلوا أصواتكم، وشاهدوا المشهد بأصواتكم.']
+ ['tip_title','الدعم: العنوان','ادعم MT TIMES'],['tip_desc','الدعم: الوصف','الموقع مجاني للجميع. إذا عجبك وتبي تدعم استمراره، أي دعم بسيط يفرق معنا.'],['tip_btn','الدعم: نص الزر','ادعمنا'],['stage_pick_h','التمثيل: عنوان اختيار المشهد','اختر المشهد'],['stage_watch_h','التمثيل: عنوان المشاهدة','المشهد بأصواتكم'],['stage_vote_h','التمثيل: عنوان التصويت','من أفضل ممثل؟'],['stage_result_h','التمثيل: عنوان النتائج','النتائج'],['stage_voices_h','التمثيل: عنوان سماع الأصوات','استمعوا لأصواتكم'],['stage_title','صفحة التمثيل: العنوان','لعبة التمثيل'],['stage_sub','صفحة التمثيل: الوصف','قلّد الممثلين: وزّعوا الأدوار، سجّلوا أصواتكم، وشاهدوا المشهد بأصواتكم.']
 ];
 var TMAP={};L.TEXT_DEFS.forEach(function(d){TMAP[d[0]]=d[2]});
 L.T=function(st,k){var v=st&&st.t&&st.t[k];v=(v!=null&&String(v).trim()!=='')?String(v):(TMAP[k]||'');return v.replace('{year}',new Date().getFullYear())};
@@ -203,6 +203,9 @@ L.applyBrand=function(st){
   Array.prototype.forEach.call(document.querySelectorAll('.bname'),function(e){e.textContent=st.name||'MT TIMES'});
   var lg=L.safeUrl(st.logo);if(lg){Array.prototype.forEach.call(document.querySelectorAll('img.logo'),function(e){e.src=lg});
     var fv=document.querySelector('link[rel~=icon]');if(!fv){fv=document.createElement('link');fv.rel='icon';document.head.appendChild(fv)}fv.href=lg}
+  var tu=L.tipUrl(st),xb=document.querySelector('.xbtn'),old=document.querySelector('.tipbtn');
+  if(tu&&xb&&!old){var ta=h('a',{class:'btn sm primary tipbtn',href:tu,target:'_blank',rel:'noopener noreferrer'},[L.icon('heart'),L.T(st,'tip_btn')]);xb.parentNode.insertBefore(ta,xb)}
+  else if(old){if(tu)old.href=tu;else old.remove()}
   var bg=L.safeUrl(st.bg),im=document.querySelector('#bg .img');
   if(im){if(bg)im.style.backgroundImage='url("'+bg.replace(/"/g,'%22')+'")';
     if(st.bgop!=null&&st.bgop!==''&&!isNaN(+st.bgop))im.style.opacity=Math.max(0,Math.min(100,+st.bgop))/100;
@@ -315,13 +318,16 @@ L.loadAll=function(){
   if(!L.sb)return Promise.resolve(L.demo());
   return L.sb.from('items').select('id,kind,data,created_at,updated_at').order('created_at',{ascending:false}).then(function(r){if(r.error)throw r.error;return L.shape(r.data||[])});
 };
+L.tipUrl=function(st){return L.safeUrl(st&&st.tipurl)};
+L.tipBlock=function(st){var u=L.tipUrl(st);if(!u)return null;var T=function(k){return L.T(st,k)};
+  return h('section',{class:'sec tight'},[h('div',{class:'in'},[h('div',{class:'tipc rv'},[h('span',{class:'tico'},[L.icon('heart')]),h('div',{class:'tt'},[h('h2',{text:T('tip_title')}),h('p',{text:T('tip_desc')})]),h('a',{class:'btn primary',href:u,target:'_blank',rel:'noopener noreferrer'},[L.icon('heart'),T('tip_btn')])])])])};
 L.footer=function(st,links){
   var T=function(k){return L.T(st,k)};
   links=(links||[]).filter(function(l){return l.name&&L.safeUrl(l.url)});
   return h('footer',{class:'ft'},[h('div',{class:'in'},[
     h('div',{class:'fbrand'},[h('img',{class:'logo',src:'logo.png',alt:'',width:'44',height:'44'}),h('div',{},[h('b',{class:'bname',text:st&&st.name||'MT TIMES'}),h('span',{text:T('footer_tag')})])]),
     h('nav',{class:'fnav','aria-label':'روابط'},NAV.map(function(n){return h('a',{href:n[2],text:TMAP[n[1]]})})),
-    h('div',{class:'flinks'},[h('a',{class:'btn sm xb',href:L.X_URL,target:'_blank',rel:'noopener'},[L.icon('x'),L.X_HANDLE])].concat(links.map(function(l){return h('a',{class:'btn sm ghost',href:L.safeUrl(l.url),target:'_blank',rel:'noopener',text:l.name})}))),
+    h('div',{class:'flinks'},[L.tipUrl(st)?h('a',{class:'btn sm primary',href:L.tipUrl(st),target:'_blank',rel:'noopener noreferrer'},[L.icon('heart'),L.T(st,'tip_btn')]):null,h('a',{class:'btn sm xb',href:L.X_URL,target:'_blank',rel:'noopener'},[L.icon('x'),L.X_HANDLE])].concat(links.map(function(l){return h('a',{class:'btn sm ghost',href:L.safeUrl(l.url),target:'_blank',rel:'noopener',text:l.name})}))),
     h('div',{class:'fcopy'},[h('b',{text:T('footer_copy')})])])]);
 };
 L.newsCard=function(n,lead){
